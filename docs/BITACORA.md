@@ -19,6 +19,13 @@ ni rebasar `main`. Se permiten commits y empujes de la rama de trabajo. El encar
 del 26/11 sustituye las antiguas restricciones de aprobación por etapas de
 `CLAUDE.md`; las decisiones reversibles se toman y se registran.
 
+### 2026-11-28 · 09:32 -05:00 · resultado real del ciclo M03 y corrección de su aserción
+
+- **Artefacto observado:** `5193ce5a16847151124429fcb306bcf909882acb`, árbol limpio durante la corrida. `m03-ciclo-01.log/.rc`: **0 aprobadas, 1 fallida, cero omitidas, salida 1**. El recorrido llegó a cobro tardío, reintento sin duplicación, denegación de permiso, entrega, cancelación, baja física y doble reinstalación; se detuvo en la comprobación final de la pantalla vacía. No se acredita el ciclo entero ni una puerta nueva.
+- **Error propio:** `e2e/tests/zz-z-m03-ciclo.spec.ts:103` buscaba un encabezado; la captura accesible muestra el texto exacto como párrafo, conforme a `EmptyState`. Se cambia a búsqueda por texto exacto, manteniendo la exigencia de visibilidad. No se altera el producto para satisfacer el selector equivocado. Queda pendiente repetir el ciclo sobre el siguiente commit limpio.
+- **Obstáculo de entorno:** la revisión automática rechazó una consulta de resultados por cuota agotada. Esa consulta no se ejecutó; JP reanudó el trabajo al restablecerse. No fue un error del producto ni evidencia de una prueba aprobada.
+- **Sin comprobar:** compra pública, carrito y aviso del cliente siguen pendientes. La bitácora no convierte el avance del panel en cierre de M03. Sin dependencias añadidas.
+
 ### 2026-11-28 · 00:06 -05:00 · bloqueo de vencimiento demostrado en rojo y restaurado
 
 - **Artefacto:** cambio local de M03 sobre `d94e7f9713ba7cc3763821cae78fd8e49473ca2c`, fijado en el siguiente commit. **Observado:** al retirar `FOR UPDATE SKIP LOCKED`, el caso físico de cobro concurrente falló **1/1** por cancelación de la espera (13 segundos). Se restauraron exactamente los bytes y la repetición aprobó **1/1**, sin omitidas; salida global 0 y API recompilada sin errores para retirar copias del binario mutado.

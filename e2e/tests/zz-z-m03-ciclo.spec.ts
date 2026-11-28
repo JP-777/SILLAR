@@ -100,7 +100,7 @@ test('[M03-CICLO] pago vencido, reintento, permisos, entrega y reinstalación', 
   await migrate(); await migrate();
   await page.request.put(`/api/admin/users/${actorId}/module-permissions/sales/pay`, { headers: await headers(page), data: { allowed: null } });
   await cambiarModulo(page, 'sales', 'Activar'); await page.goto('/admin/pedidos');
-  await expect(page.getByRole('heading', { name: 'No hay pedidos para estos filtros', exact: true })).toBeVisible();
+  await expect(page.getByText('No hay pedidos para estos filtros', { exact: true })).toBeVisible();
   await cambiarModulo(page, 'sales', 'Desactivar');
   expect((await capacidadesActivas(page)).sort()).toEqual(initial);
   expect(await psql("SELECT (SELECT count(*) FROM catalog.products)::text || ':' || (SELECT count(*) FROM crm.customers)::text")).toBe(foreign);
