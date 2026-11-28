@@ -32,6 +32,12 @@ namespace Sillar.Modules.Sales.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityAlwaysColumn(b.Property<int>("CartId"));
 
+                    b.Property<Guid>("CheckoutKey")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("checkout_key")
+                        .HasDefaultValueSql("gen_random_uuid()");
+
                     b.Property<DateTimeOffset>("CreatedAt")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("timestamptz")
@@ -109,6 +115,10 @@ namespace Sillar.Modules.Sales.Migrations
                     b.Property<Guid>("OrderId")
                         .HasColumnType("uuid")
                         .HasColumnName("order_id");
+
+                    b.Property<Guid?>("CheckoutRequestId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("checkout_request_id");
 
                     b.Property<DateTimeOffset>("CreatedAt")
                         .ValueGeneratedOnAdd()
@@ -201,6 +211,11 @@ namespace Sillar.Modules.Sales.Migrations
 
                     b.HasIndex("Status")
                         .HasDatabaseName("idx_orders_status");
+
+                    b.HasIndex("CustomerId", "CheckoutRequestId")
+                        .IsUnique()
+                        .HasDatabaseName("uq_orders_customer_checkout")
+                        .HasFilter("checkout_request_id IS NOT NULL");
 
                     b.ToTable("orders", "sales", t =>
                         {

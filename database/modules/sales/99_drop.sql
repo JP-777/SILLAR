@@ -5,6 +5,7 @@ BEGIN
     DROP TABLE IF EXISTS sales.cart_items, sales.carts, sales.order_lines,
         sales.order_payments, sales.order_status_changes, sales.orders,
         sales.order_series, sales.__migrations RESTRICT;
+    DROP FUNCTION IF EXISTS sales.proteger_confirmacion_carrito() RESTRICT;
     DROP FUNCTION IF EXISTS sales.proteger_hechos_manuales() RESTRICT;
     DROP FUNCTION IF EXISTS sales.order_payments_source_protegido() RESTRICT;
     DROP FUNCTION IF EXISTS sales.set_updated_at() RESTRICT;

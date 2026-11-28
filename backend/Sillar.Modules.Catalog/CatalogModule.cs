@@ -111,6 +111,7 @@ public sealed class CatalogModule : IModule, IModuleMigrations
         // sin conocer su schema. Mismo patrón que IMediaStorage en CORE.
         services.AddScoped<CatalogService>();
         services.AddScoped<ICatalogService>(provider => provider.GetRequiredService<CatalogService>());
+        services.AddScoped<IPublicSaleItems, PublicSaleItems>();
     }
 
     /// <inheritdoc />

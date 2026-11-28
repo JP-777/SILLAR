@@ -30,6 +30,10 @@ internal sealed class OrderConfiguration : IEntityTypeConfiguration<Order>
                 $"currency_code ~ '{CurrencyCode.CheckPattern}'");
         });
 
+        builder.Property(x => x.CheckoutRequestId).HasColumnName("checkout_request_id");
+        builder.HasIndex(x => new { x.CustomerId, x.CheckoutRequestId }).IsUnique()
+            .HasFilter("checkout_request_id IS NOT NULL").HasDatabaseName("uq_orders_customer_checkout");
+
         builder.HasKey(x => x.OrderId).HasName("pk_orders");
 
         builder.Property(x => x.OrderId)

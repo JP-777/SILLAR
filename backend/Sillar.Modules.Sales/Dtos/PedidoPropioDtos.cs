@@ -35,10 +35,12 @@ public sealed record LineaDePedidoPropio(
 /// <param name="PlacedAt">Cuándo se hizo.</param>
 /// <param name="PaymentDueAt">Cuándo vence el plazo para pagar. <b>No es una reserva.</b></param>
 /// <param name="Lines">Las líneas, congeladas.</param>
+/// <param name="CurrencyCode">Moneda congelada; nula significa desconocida en históricos.</param>
 public sealed record PedidoPropioDetalle(
     string OrderCode,
     string Status,
     decimal TotalAmount,
     DateTimeOffset PlacedAt,
     DateTimeOffset PaymentDueAt,
-    IReadOnlyList<LineaDePedidoPropio> Lines);
+    IReadOnlyList<LineaDePedidoPropio> Lines,
+    string? CurrencyCode = null);

@@ -2,7 +2,7 @@ import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useCustomerSession } from './useCustomerSession';
 
 export function RequireCustomerAuth() {
-  const { isAuthenticated } = useCustomerSession();
+  const { isAuthenticated, customer } = useCustomerSession();
   const location = useLocation();
 
   if (!isAuthenticated) {
@@ -10,10 +10,10 @@ export function RequireCustomerAuth() {
       <Navigate
         to="/entrar"
         replace
-        state={{ from: location.pathname }}
+        state={{ from: location.pathname + location.search }}
       />
     );
   }
 
-  return <Outlet />;
+  return <Outlet key={customer?.customerId} />;
 }

@@ -3,6 +3,7 @@ import { Link, useLocation, useParams } from 'react-router-dom';
 import { useDocumentTitle } from '../../../shared/a11y/useDocumentTitle';
 import { useDelayedFlag } from '../../../shared/hooks/useDelayedFlag';
 import { useResource } from '../../../shared/hooks/useResource';
+import { ProductActions } from '../../../shared/commerce/ProductActions';
 import { EmptyState, Spinner } from '../../../shared/ui';
 import { NoPhoto } from '../../../shared/ui/NoPhoto';
 import { Price } from '../components/ProductCard';
@@ -156,6 +157,7 @@ export function ProductPage() {
           )}
 
           <Price value={precioBase} size="detail" />
+          {actual && <ProductActions productSlug={product.slug} productName={product.name} variantValue={actual.variantValue} price={actual.price} />}
 
           {product.saleUnit && <p className="ti-detail__brand">{product.saleUnit}</p>}
 

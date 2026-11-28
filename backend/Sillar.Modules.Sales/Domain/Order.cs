@@ -33,6 +33,9 @@ namespace Sillar.Modules.Sales.Domain;
 /// </remarks>
 public class Order : IReplicatedEntity
 {
+    /// <summary>Identidad durable de confirmación; nula en pedidos anteriores.</summary>
+    public Guid? CheckoutRequestId { get; set; }
+
     /// <summary>Identificador interno. <b>Nunca se muestra</b> (ADR-016, regla 2).</summary>
     public Guid OrderId { get; set; } = Guid.CreateVersion7();
 

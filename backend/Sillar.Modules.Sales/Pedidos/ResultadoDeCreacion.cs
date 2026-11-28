@@ -77,7 +77,13 @@ public enum MotivoDeNoCreacion
     /// Queda registrado como error por <c>AutoridadDeMonedaDeCore</c> o por el propio
     /// creador. Al cliente no se le da ningún detalle interno.
     /// </remarks>
-    CosturaMonetariaDefectuosa
+    CosturaMonetariaDefectuosa,
+
+    /// <summary>La selección cambió después de mostrar la confirmación.</summary>
+    CarritoModificado,
+
+    /// <summary>Cambió el precio, la moneda o la descripción desde la revisión.</summary>
+    PreciosCambiados
 }
 
 /// <summary>El resultado de intentar crear un pedido.</summary>

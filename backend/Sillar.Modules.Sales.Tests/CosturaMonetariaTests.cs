@@ -469,11 +469,17 @@ public sealed class CosturaMonetariaTests
                 "Sillar.Modules.Sales/Commercial/CommercialReadOnlyEvaluation.cs", // solo lo nombra para decir que no lo usa
                 "Sillar.Modules.Sales/Data/OrderCodeAllocator.cs",                 // ídem: va por SQL directo
                 "Sillar.Modules.Sales/Data/SalesDbContext.cs",                     // la sobrecarga con la guarda de origen
+                "Sillar.Modules.Sales/Pedidos/CarritoDeCliente.cs", // solo guarda selección; delega la compra en el creador
                 "Sillar.Modules.Sales/Pedidos/CreadorDePedidos.cs",
                 "Sillar.Modules.Sales/Pedidos/GestionDePedidos.cs", // cobra en la moneda congelada del pedido
                 "Sillar.Modules.Sales/Pedidos/VencimientoDePlazos.cs",
             ],
             guardan);
+
+        var carrito = File.ReadAllText(Ruta("Sillar.Modules.Sales/Pedidos/CarritoDeCliente.cs"));
+        Assert.DoesNotContain("Orders.Add", carrito, StringComparison.Ordinal);
+        Assert.DoesNotContain("OrderPayments", carrito, StringComparison.Ordinal);
+        Assert.Contains("orders.CrearAsync", carrito, StringComparison.Ordinal);
 
         // VencimientoDePlazos cambia el estado de pedidos que ya existen: no fija moneda.
         var vencimiento = File.ReadAllText(Ruta("Sillar.Modules.Sales/Pedidos/VencimientoDePlazos.cs"));

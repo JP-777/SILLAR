@@ -10,7 +10,7 @@ namespace Sillar.Modules.Sales.Pedidos;
 /// <summary>La autorización, el bloqueo y la atribución pertenecen a la operación, no al endpoint.</summary>
 internal sealed class GestionDePedidos(SalesDbContext db, IModuleAuthorization authority, TimeProvider clock)
 {
-    public async Task<IReadOnlyList<PedidoEnPanel>> ListarAsync(string? status, bool attention, CancellationToken ct)
+    public async Task<IReadOnlyList<PedidoEnPanel>> ListarAsync(string? status, bool attention, CancellationToken ct, int offset = 0)
     {
         await authority.RequireAsync("sales", "read", ct);
         await new VencimientoDePlazos(db, clock).VencerLoCumplidoAsync(ct);
@@ -19,7 +19,7 @@ internal sealed class GestionDePedidos(SalesDbContext db, IModuleAuthorization a
         if (attention) query = query.Where(p => p.Status == OrderStatus.Expired
             || ((p.Status == OrderStatus.PendingPayment || p.Status == OrderStatus.PaymentToVerify)
                 && db.OrderPayments.Any(x => x.OrderId == p.OrderId && x.CanFulfill == false)));
-        return await query.OrderByDescending(p => p.CreatedAt).ThenByDescending(p => p.OrderId).Take(100)
+        return await query.OrderByDescending(p => p.CreatedAt).ThenByDescending(p => p.OrderId).Skip(Math.Max(0, offset)).Take(100)
             .Select(p => new PedidoEnPanel(p.OrderCode, p.Status, p.CustomerFullName, p.TotalAmount,
                 p.CurrencyCode, p.CreatedAt, p.PaymentDueAt, p.RowVersion,
                 p.Status == OrderStatus.Expired || ((p.Status == OrderStatus.PendingPayment || p.Status == OrderStatus.PaymentToVerify)

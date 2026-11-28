@@ -1,7 +1,7 @@
 # Bitácora de SILLAR
 
 **Fecha de creación:** 14 de agosto de 2026, 23:25:09 -05:00 (America/Lima).
-**Última verificación de esta continuación:** 2026-11-28 00:00 -05:00 (America/Lima).
+**Última verificación de esta continuación:** 2026-11-28 09:50 -05:00 (America/Lima).
 **Commit verificado:** `8a3481f402460bb32c887b3d203cb2100ee8fc36` (octava corrida).
 
 ## Continuación: cierre único de SILLAR WEB — 26 de noviembre de 2026
@@ -18,6 +18,32 @@ aplazado y excluido del árbol integrado: Yape manual en M03 cubre v1. No fusion
 ni rebasar `main`. Se permiten commits y empujes de la rama de trabajo. El encargo
 del 26/11 sustituye las antiguas restricciones de aprobación por etapas de
 `CLAUDE.md`; las decisiones reversibles se toman y se registran.
+
+### 2026-11-28 · 17:20 -05:00 · precio revisado: negativa demostrada y restauración exacta
+
+- **Artefacto:** cambios locales sobre `4dea009a663b62150e3c03703c780dffff39971e`. Suite física inicial de carrito: Catálogo **59/59**, Ventas **775 aprobadas y 1 fallida de 776**, cero omitidas, salida 1; limpieza completada (`carrito-fisicas-01`). Los doce casos nuevos pasaron; la roja fue el inventario explícito de escritores, que detectó `CarritoDeCliente`. Se incorpora con comprobaciones de que no inserta pedidos ni pagos y delega la compra en `CreadorDePedidos`; no se elimina la barrera.
+- **Control negativo observado:** al retirar exclusivamente la comparación de revisión, el caso de precio cambiado terminó **0 aprobadas, 1 fallida**, esperado `PreciosCambiados`, observado `Ninguno`: nació el pedido indebido. Restauración exacta SHA-256 `2126c902ab9ebd092877c4227c149036bcdd6804f7dea23f81ef818b40b31d5e`; repetición **1/1**, sin omitidas, API recompilada, salida global 0 y base propia eliminada (`carrito-mutacion-01`). No queda mutación aplicada.
+- **Trabajo adicional:** moneda congelada en detalle/lista propios, paginación de servidor y panel; pruebas preparadas de dos confirmaciones simultáneas con CORE monetario real, pool de una conexión y SQL que intenta reescribir/borrar la identidad. Estas pruebas adicionales aún no se dan por aprobadas. La prueba de conexión única de checkout no sustituye la pendiente del cobro manual.
+- **Interfaz:** `pnpm typecheck` salida 0 (`carrito-tipos-04`), higiene 18/18 sin omisiones. Fronteras 34/34 anteriores corresponden a la composición de este cambio. El recorrido público todavía no se ejecutó.
+- **Entorno:** otra consulta fue rechazada por cuota de revisión automática; JP restableció y ordenó continuar. Se recuperó el resultado persistido, sin inferirlo del silencio de los procesos.
+- **Pendiente para producto:** quitar requisito de etiqueta de serie y emitir año-correlativo; persistir/configurar plazo e instrucciones de pago; aviso del cliente separado del cobro; acreditar navegador y nueva puerta. Las rutas públicas escritas se consideran en construcción hasta resolver estos puntos. Sin dependencias nuevas.
+
+### 2026-11-28 · 09:50 -05:00 · carrito integrado, verificaciones aún parciales
+
+- **Artefacto:** `4dea009a663b62150e3c03703c780dffff39971e` más cambios locales. Nuevos `IPublicSaleItems`, `PublicSaleItems`, `CarritoDeCliente`, `RevisionDeCarrito`, DTO y endpoints propios. `CreadorDePedidos` comprueba producto publicado, revisión y selección bajo la transacción de pedido. La interfaz de selección, carrito y pedidos se compone desde `routes.tsx`; Catálogo solo conoce el punto de aporte compartido. La guarda de clientes remonta por `customerId` y conserva la consulta al redirigir al acceso.
+- **Migración generada:** `20261128144317_ConfirmacionDurableDeCarrito`; revisión local de carrito, intento nullable en pedidos históricos, índice único por cliente/intento, trigger de identidad inmutable y rechazo de Down con confirmaciones conservadas. El script de baja incorpora su función conocida con RESTRICT. Sin claves foráneas de pedidos replicados hacia carritos locales.
+- **Observado:** compilación Sales.Tests con salida 0; generación EF salida 0. Catálogo **59/59**, cero omitidas, en la base propia del arnés. Sales sigue en ejecución: no se anticipa resultado. Fronteras frontend **34/34**, cero omitidas, salida 0; tipos canónicos salida 0 en `carrito-tipos-03`.
+- **Errores propios:** el integrador se detuvo en una aserción porque supuse una forma de registro DI distinta; leí el registro real, corregí el punto de inserción y repetí. La primera invocación `tsc --noEmit` sobre un fichero con `files: []` terminó 0 sin revisar los proyectos; **no acredita tipos**. Al usar `pnpm typecheck`, apareció `customer.id` inexistente; corregido a `customer.customerId`, repetición 0. Quedan ambos logs, incluido el rojo real.
+- **Inspección visual observada:** captura `m03-pedido-entregado-4dea009.png` del ciclo aprobado: estado Entregado, total con PEN, pago tardío con nombre congelado e historial legible. No acredita aún el diseño móvil ni las páginas públicas nuevas.
+- **Sin comprobar/completar:** concurrencia de checkout en dos conexiones, control negativo de revisión de precios, recorrido público, moneda en DTO de pedidos propios, paginación efectiva, formato anual sin prefijo, configuración/aviso manual, cobertura M10 y pool de una conexión del cobro. Nada de ello se declara terminado por compilar el carrito. Sin dependencias añadidas.
+
+### 2026-11-28 · 09:41 -05:00 · ciclo físico M03 aprobado; inicio del carrito
+
+- **Observado:** `4dea009` limpio, `m03-ciclo-02.log/.rc`: **1/1**, cero omitidas, salida 0, 7,9 minutos de preparación y ejecución (2,2 minutos de recorrido). Se completaron pago vencido, reintento sin duplicar, revocación de permiso, entrega, vencimiento sin autoría humana, cancelación, baja física doble, negativa de activación sin esquema, doble reinstalación y conservación del catálogo y clientes. La aserción corregida comprobó el texto visible. No es una puerta canónica nueva.
+- **Artefacto histórico contrastado:** `git ls-tree` de `e4e95e5e74fa93aeb4b9257f5fd427580dfb2ad8` conserva tablas de carrito y operación de compra, sin archivos en `frontend/src/modules/sales`. El historial de todas las referencias para esa ruta solo contiene `5193ce5`. Esto acredita esas rutas concretas, no descarta que exista trabajo bajo otro nombre. El rótulo histórico «cerrado» no acredita compra pública en el HEAD actual.
+- **Decisión siguiente:** carrito persistente por cuenta, selección publicada mediante contrato de M01 y confirmación atómica con identidad durable del intento. Cambio de cantidad invalida revisión; reintentar una confirmación ya registrada recupera el mismo pedido. Una huella de los datos revisados exige nueva revisión si cambian precio, descripción o moneda; no se aceptan precios enviados por el navegador como autoridad.
+- **Lectura:** `CreadorDePedidos` comprobaba variante activa, pero no publicación/actividad del producto padre. La guarda se añadirá en esa operación, para cubrir también el camino directo. El borrador se preparó fuera del árbol mientras corría E2E; todavía no está acreditado. Sin dependencias añadidas.
+- **Pendiente técnico identificado, no demostrado como fallo:** el cobro del personal relee autoridad CORE después de bloquear el pedido; hay que comprobar el comportamiento con un pool de una conexión. La prueba monetaria previa protege la creación, no acredita este camino nuevo. Se conserva explícitamente como pendiente.
 
 ### 2026-11-28 · 09:32 -05:00 · resultado real del ciclo M03 y corrección de su aserción
 

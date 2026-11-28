@@ -10,6 +10,8 @@ internal sealed class CartConfiguration : IEntityTypeConfiguration<Cart>
     {
         builder.ToTable("carts");
 
+        builder.Property(x => x.CheckoutKey).HasColumnName("checkout_key").HasDefaultValueSql("gen_random_uuid()");
+
         builder.HasKey(x => x.CartId).HasName("pk_carts");
 
         // integer IDENTITY: el carrito no se replica (ADR-017 lo pone en el lado

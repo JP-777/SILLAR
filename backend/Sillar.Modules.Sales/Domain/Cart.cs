@@ -32,6 +32,9 @@ public class Cart
     /// <summary>De quién es el carrito.</summary>
     public Guid CustomerId { get; set; }
 
+    /// <summary>Identidad de la selección vigente, renovada al cambiarla.</summary>
+    public Guid CheckoutKey { get; set; } = Guid.NewGuid();
+
     /// <summary>Cuándo se creó.</summary>
     public DateTimeOffset CreatedAt { get; set; }
 

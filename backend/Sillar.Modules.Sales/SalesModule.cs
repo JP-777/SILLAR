@@ -105,6 +105,7 @@ public sealed class SalesModule : IModule, IModuleMigrations
         services.AddScoped<CongeladorDeCliente>();
         services.AddScoped<VencimientoDePlazos>();
         services.AddScoped<CreadorDePedidos>();
+        services.AddScoped<CarritoDeCliente>();
         services.AddScoped<GestionDePedidos>();
         services.AddHostedService<VencimientoEnSegundoPlano>();
         services.AddScoped<IOrderValueAggregateReader, LectorDeValorDePedidos>();
@@ -135,6 +136,7 @@ public sealed class SalesModule : IModule, IModuleMigrations
     public void MapEndpoints(IEndpointRouteBuilder endpoints)
     {
         endpoints.MapPedidosDelClienteEndpoints();
+        endpoints.MapCarritoEndpoints();
         endpoints.MapGestionDePedidosEndpoints();
     }
 }

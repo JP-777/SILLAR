@@ -9,3 +9,7 @@
 .sa-panel fieldset { border: 1px solid var(--border); border-radius: var(--r-md); padding: var(--s3); }
 .sa-panel textarea { width: 100%; }
 @media (max-width: 640px) { .sa-row > * { flex: 1 1 100%; min-width: 0; } }
+
+.sa-shop { width: min(100% - 2 * var(--s4), 60rem); margin: var(--s6) auto; }
+.sa-shop h1 { margin-block: var(--s2); }
+.sa-shop nav { align-items: center; }

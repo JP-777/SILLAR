@@ -126,6 +126,12 @@ public static class PedidosDelClienteEndpoints
     internal static IResult RespuestaDeRechazo(MotivoDeNoCreacion motivo)
         => motivo switch
         {
+            MotivoDeNoCreacion.PreciosCambiados => Results.Problem(
+                title: "Revisa el importe actualizado", detail: "El precio, la descripción o la moneda cambió. Actualiza el carrito antes de confirmar.", statusCode: 409),
+
+            MotivoDeNoCreacion.CarritoModificado => Results.Problem(
+                title: "Tu carrito cambió", detail: "Actualiza el carrito y revisa la selección antes de confirmar.", statusCode: 409),
+
             MotivoDeNoCreacion.SinLineas => Results.Problem(
                 title: "El carrito está vacío",
                 detail: "Añade algún producto antes de confirmar el pedido.",
@@ -198,7 +204,7 @@ public static class PedidosDelClienteEndpoints
         ICurrentCustomer current,
         SalesDbContext database,
         CancellationToken cancellationToken,
-        int? limit = null)
+        int? limit = null, int? offset = null)
     {
         // La política ya exigió sesión; si no hubiera, no se inventa un cliente.
         if (current.CustomerId is not { } customerId)
@@ -206,9 +212,12 @@ public static class PedidosDelClienteEndpoints
             return Results.Unauthorized();
         }
 
-        var pedidos = await HistorialDePedidos
-            .Consulta(database, customerId)
-            .Take(Math.Clamp(limit ?? PorDefecto, 1, PorDefecto))
+        var pedidos = await database.Orders.AsNoTracking()
+            .Where(o => o.CustomerId == customerId && o.IsActive)
+            .OrderByDescending(o => o.CreatedAt).ThenByDescending(o => o.OrderId)
+            .Skip(Math.Max(offset ?? 0, 0)).Take(Math.Clamp(limit ?? PorDefecto, 1, PorDefecto))
+            .Select(o => new { o.OrderCode, o.Status, o.TotalAmount, o.CurrencyCode,
+                LineCount = database.OrderLines.Count(l => l.OrderId == o.OrderId), PlacedAt = o.CreatedAt, o.PaymentDueAt })
             .ToListAsync(cancellationToken);
 
         return Results.Ok(pedidos);
@@ -244,6 +253,7 @@ public static class PedidosDelClienteEndpoints
                 o.OrderCode,
                 o.Status,
                 o.TotalAmount,
+                o.CurrencyCode,
                 o.CreatedAt,
                 o.PaymentDueAt
             })
@@ -276,6 +286,7 @@ public static class PedidosDelClienteEndpoints
             pedido.TotalAmount,
             pedido.CreatedAt,
             pedido.PaymentDueAt,
-            lineas));
+            lineas,
+            pedido.CurrencyCode));
     }
 }

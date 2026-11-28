@@ -59,8 +59,14 @@ internal static class Dobles
         public Task<IReadOnlyList<ProductPickerItem>> BuscarParaSeleccionAsync(string texto, int limite, CancellationToken ct)
             => throw new InvalidOperationException("Eso es para elegir productos en un panel.");
 
+        public bool Publicado { get; set; } = true;
+        public bool ProductoActivo { get; set; } = true;
         public Task<ProductPickerItem?> ObtenerParaSeleccionAsync(Guid productId, CancellationToken ct)
-            => throw new InvalidOperationException("Eso es para releer una selección.");
+        {
+            var item = items.Values.Select(x => x.Snapshot).FirstOrDefault(x => x?.ProductId == productId);
+            return Task.FromResult(item is null ? null : new ProductPickerItem(productId, item.ProductName,
+                "producto", null, null, item.Price, false, Publicado, ProductoActivo));
+        }
     }
 
     /// <summary>Un M04 que devuelve el cliente que se le diga.</summary>

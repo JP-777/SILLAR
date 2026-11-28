@@ -62,7 +62,8 @@ internal sealed class CreadorDePedidos(
     public async Task<ResultadoDeCreacion> CrearAsync(
         Guid customerId,
         IReadOnlyList<LineaPedida> lineas,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        IntentoDeCarrito? intento = null)
     {
         if (lineas.Count == 0)
         {
@@ -103,7 +104,7 @@ internal sealed class CreadorDePedidos(
 
         foreach (var pedida in lineas)
         {
-            if (pedida.Quantity < 1)
+            if (pedida.Quantity is < 1 or > 999)
             {
                 return ResultadoDeCreacion.Rechaza(
                     MotivoDeNoCreacion.CantidadNoPositiva, pedida.ItemId);
@@ -126,6 +127,10 @@ internal sealed class CreadorDePedidos(
                 return ResultadoDeCreacion.Rechaza(
                     MotivoDeNoCreacion.ItemNoVendible, pedida.ItemId);
             }
+
+            var producto = await catalogo.ObtenerParaSeleccionAsync(item.ProductId, cancellationToken);
+            if (producto is not { IsActive: true, IsPublic: true })
+                return ResultadoDeCreacion.Rechaza(MotivoDeNoCreacion.ItemNoVendible, pedida.ItemId);
 
             // Nulo es «a consultar» y queda fuera del carrito y del pago (R-11).
             // CERO NO: cero es gratis y se vende. La comprobación es «is null» y no
@@ -236,6 +241,35 @@ internal sealed class CreadorDePedidos(
 
         var moneda = lectura.Codigo!;
 
+        // Tras el preflight, todo usa la conexión de Ventas, incluida la comprobación
+        // de revisión. Carrito y pedido se confirman juntos; el reintento conserva identidad.
+        Cart? carrito = null;
+        if (intento is not null)
+        {
+            var actual = await database.Carts.FromSqlInterpolated($"SELECT * FROM sales.carts WHERE cart_id={intento.CartId} AND customer_id={customerId} FOR UPDATE")
+                .AsNoTracking().SingleOrDefaultAsync(cancellationToken);
+            if (actual?.CheckoutKey != intento.Key)
+            {
+                var anterior = await database.Orders.AsNoTracking().SingleOrDefaultAsync(
+                    x => x.CustomerId == customerId && x.CheckoutRequestId == intento.Key, cancellationToken);
+                return anterior is null ? ResultadoDeCreacion.Rechaza(MotivoDeNoCreacion.CarritoModificado)
+                    : new(anterior.OrderCode, anterior.TotalAmount, anterior.PaymentDueAt, MotivoDeNoCreacion.Ninguno);
+            }
+            var actuales = await database.CartItems.AsNoTracking().Where(x => x.CartId == actual.CartId).ToListAsync(cancellationToken);
+            if (actuales.Count != lineas.Count || actuales.Any(x => !lineas.Any(l => l.ItemId == x.ItemId && l.Quantity == x.Quantity)))
+                return ResultadoDeCreacion.Rechaza(MotivoDeNoCreacion.CarritoModificado);
+            if (!string.Equals(intento.ReviewToken, RevisionDeCarrito.Calcular(intento.Key, moneda, congeladas), StringComparison.Ordinal))
+                return ResultadoDeCreacion.Rechaza(MotivoDeNoCreacion.PreciosCambiados);
+            carrito = database.Carts.Local.SingleOrDefault(x => x.CartId == actual.CartId);
+            if (carrito is null) { carrito = actual; database.Attach(carrito); }
+            else
+            {
+                if (database.Entry(carrito).State != EntityState.Unchanged)
+                    throw new InvalidOperationException("El carrito tiene cambios pendientes al confirmar.");
+                database.Entry(carrito).CurrentValues.SetValues(actual);
+            }
+        }
+
         var pedido = new Order
         {
             OrderCode = string.Empty,   // lo pone el numerador, al final
@@ -245,7 +279,8 @@ internal sealed class CreadorDePedidos(
             PaymentDueAt = ahora.AddHours(plazo),
             TotalAmount = total,
             // La que afirmó la autoridad, congelada como el total.
-            CurrencyCode = moneda
+            CurrencyCode = moneda,
+            CheckoutRequestId = intento?.Key
         };
 
         cliente.Instantanea.Congelar(pedido);
@@ -292,6 +327,11 @@ internal sealed class CreadorDePedidos(
             pedido.OrderCode = await numerador.SiguienteAsync(etiquetaDeSerie, cancellationToken);
             database.Orders.Add(pedido);
 
+            if (carrito is not null)
+            {
+                await database.CartItems.Where(x => x.CartId == carrito.CartId).ExecuteDeleteAsync(cancellationToken);
+                carrito.CheckoutKey = Guid.NewGuid();
+            }
             await database.SaveChangesAsync(cancellationToken);
         }
         catch (Exception excepcion) when (FallosDeInfraestructura.EsTransitorio(excepcion) && !cancellationToken.IsCancellationRequested)

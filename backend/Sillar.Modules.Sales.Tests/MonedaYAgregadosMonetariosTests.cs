@@ -165,6 +165,7 @@ public sealed class MonedaYAgregadosMonetariosTests
                 "20261027145605_SalesPaymentSourceNullableCandidate20261027",
                 "20261126114656_IdempotenciaDeLiquidacionExterna",
                 "20261128045120_OperacionesManualesDePedidos",
+                "20261128144317_ConfirmacionDurableDeCarrito",
             ],
             contexto.Database.GetMigrations());
     }

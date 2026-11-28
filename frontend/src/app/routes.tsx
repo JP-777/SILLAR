@@ -15,7 +15,8 @@ import { portalPublicRoutes } from '../modules/portal/routes';
 import { servicesAdminRoutes, servicesPublicRoutes } from '../modules/services/routes';
 import { serviceOrdersAdminRoutes } from '../modules/service-orders/routes';
 import { trackingRoutes } from '../modules/tracking/routes';
-import { salesAdminRoutes } from '../modules/sales/routes';
+import { salesAdminRoutes, salesPublicRoutes, SalesProductAction } from '../modules/sales/routes';
+import { ProductActionsContext } from '../shared/commerce/ProductActions';
 import { reportingRoutes } from '../modules/reporting/routes';
 
 /**
@@ -39,6 +40,7 @@ export function AppRoutes() {
   const { has } = useCapability();
 
   return (
+    <ProductActionsContext value={has('sales') ? [SalesProductAction] : []}>
     <Routes>
       <Route element={<PublicLayout />}>
         <Route path="/" element={<PublicSite />} />
@@ -49,6 +51,7 @@ export function AppRoutes() {
 
         {/* M04 también pertenece a esta superficie pública. */}
         {has('crm') && crmPublicRoutes}
+        {has('sales') && <Route element={<RequireCustomerAuth />}>{salesPublicRoutes}</Route>}
 
         {/* M08: rutas privadas del cliente, con la guarda existente M04. */}
         {has('portal') && (
@@ -78,5 +81,6 @@ export function AppRoutes() {
 
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
+    </ProductActionsContext>
   );
 }

@@ -2,9 +2,9 @@
 
 ## Mandato vigente de cierre — 26 de noviembre de 2026
 
-**Última verificación de esta revisión:** 2026-11-28 00:00 (America/Lima).
+**Última verificación de esta revisión:** 2026-11-28 17:20 (America/Lima).
 
-**Commit contrastado:** `d94e7f9713ba7cc3763821cae78fd8e49473ca2c`, más cambios locales de cierre de M03 descritos en bitácora y aún sin cierre E2E.
+**Commit contrastado:** `4dea009a663b62150e3c03703c780dffff39971e` (ciclo del personal aprobado), más carrito local descrito en bitácora y aún sin cierre público E2E.
 La fecha de creación histórica se conserva debajo.
 
 JP autorizó completar WEB y resolver la implementación en la rama de trabajo.
@@ -62,10 +62,16 @@ también después de esperar un bloqueo; no se acepta identidad enviada en el cu
 - M10 recibe los lectores reales de valor y pagos al activarse Ventas. La cobertura histórica
   del escritor sigue pendiente de acreditación durable: no se publica como medido lo desconocido.
 
-El panel tiene listado, detalle, pagos e historial. La primera lista presenta explícitamente
-hasta cien pedidos recientes y permite abrir otro por código; falta paginación completa.
-**No se acredita cierre:** carrito, compra pública, aviso de pago del cliente, numeración vigente,
-cobertura del escritor y recorrido completo siguen pendientes. Tipos frontend/E2E y fronteras
+El panel tiene listado paginado, detalle, pagos e historial y apertura por código. La lista
+propia del cliente también pagina y conserva moneda explícita, nula cuando no se conoce.
+El carrito ahora tiene persistencia y rutas públicas en construcción: selección por slug y
+presentación publicada mediante M01, de 1 a 999 unidades y hasta cien artículos. No guarda
+precios; al leerlo consulta sus autoridades. Una huella de la selección revisada impide confirmar
+un cambio de precio, moneda o descripción sin volver a revisar. La identidad de confirmación se
+conserva en el pedido; vaciar carrito y crear pedido comparten transacción. Repetir devuelve el
+pedido registrado, incluso si su respuesta anterior se perdió. No hay FK de pedido hacia carrito.
+**No se acredita cierre:** compra pública completa, aviso de pago del cliente, numeración vigente,
+configuración del plazo/instrucciones, cobertura del escritor y recorrido completo siguen pendientes. Tipos frontend/E2E y fronteras
 pasan; primera suite física 760 aprobadas y una roja del inventario de escritores; tras corregirlo,
 la repetición aprobó 764/764 sin omisiones. El detalle de cada corrida vive en la bitácora.
 

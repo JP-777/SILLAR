@@ -13,8 +13,8 @@ internal static class GestionDePedidosEndpoints
     {
         var group = endpoints.MapGroup("/api/admin/sales/orders").WithTags("Gestión de pedidos")
             .RequireAuthorization(AdminRole.Editor).AddEndpointFilter<CsrfEndpointFilter>();
-        group.MapGet("", async (string? status, bool? attention, GestionDePedidos service, CancellationToken ct)
-            => Results.Ok(await service.ListarAsync(status, attention ?? false, ct)));
+        group.MapGet("", async (string? status, bool? attention, int? offset, GestionDePedidos service, CancellationToken ct)
+            => Results.Ok(await service.ListarAsync(status, attention ?? false, ct, offset ?? 0)));
         group.MapGet("/{code}", async (string code, GestionDePedidos service, CancellationToken ct)
             => await service.ObtenerAsync(code, ct) is { } detail ? Results.Ok(detail) : Results.NotFound());
         group.MapPost("/{code}/payments", async (string code, RegistrarPagoManual input, GestionDePedidos service, CancellationToken ct)

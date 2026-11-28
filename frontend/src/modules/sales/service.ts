@@ -19,7 +19,7 @@ interface OperationResult { success: boolean; replayed: boolean }
 const base = '/admin/sales/orders';
 const path = (code: string) => `${base}/${encodeURIComponent(code)}`;
 export const sales = {
-  list: (status: string, attention: boolean, signal: AbortSignal) => http.get<OrderSummary[]>(base, { query: { status, attention }, signal }),
+  list: (status: string, attention: boolean, signal: AbortSignal, offset = 0) => http.get<OrderSummary[]>(base, { query: { status, attention, offset }, signal }),
   detail: (code: string, signal: AbortSignal) => http.get<OrderDetail>(path(code), { signal }),
   pay: (code: string, input: ManualPayment) => http.post<OperationResult>(`${path(code)}/payments`, input),
   change: (code: string, action: string, expectedVersion: number, reason: string | null) =>

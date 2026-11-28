@@ -14,8 +14,9 @@ export function CustomerLoginPage() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const returnTo =
-    (location.state as { from?: string } | null)?.from ?? '/mi-cuenta';
+  const requested = (location.state as { from?: string } | null)?.from;
+  const returnTo = typeof requested === 'string' && requested.startsWith('/')
+    && !requested.startsWith('//') && !requested.includes('\\') ? requested : '/mi-cuenta';
 
   async function submit(event: FormEvent) {
     event.preventDefault();
