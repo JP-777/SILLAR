@@ -13,6 +13,7 @@ using Sillar.Core.Domain;
 using Sillar.Core.Modularity;
 using Sillar.Core.Services;
 using Sillar.Shared.Modularity;
+using Sillar.Shared.Replication;
 using static Sillar.Core.Tests.BaseDePrueba;
 
 namespace Sillar.Core.Tests;
@@ -59,7 +60,7 @@ public sealed class LicenciasYPermisosPersistenciaTests
             ], "prueba"));
             var authority = new AdminSessionAuthority(db, new CurrentAdmin(accessor), TimeProvider.System);
             activation = new ModuleActivationService(db, modules, new AuditoriaNula(), new EventosNulos(), TimeProvider.System, Reiniciador(), authority);
-            var authorization = new ModuleAuthorization(db, modules, new RegistroActivo(), authority);
+            var authorization = new ModuleAuthorization(db, modules, new RegistroActivo(), authority, new CurrentAdmin(accessor), new NodeIdentity("principal"), TimeProvider.System);
             async Task Denied(int status, string operation = "read") => Assert.Equal(status,
                 (await Assert.ThrowsAsync<ModuleAccessDeniedException>(() => authorization.RequireAsync("prueba_permisos", operation, ct))).StatusCode);
             await Denied(404); // Ni un registro de arranque optimista puede saltarse la licencia.

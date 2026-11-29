@@ -1,4 +1,6 @@
+using System.Data;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 using Sillar.Core.Contracts;
 using Sillar.Modules.Sales.Contracts;
 using Sillar.Modules.Sales.Data;
@@ -52,16 +54,16 @@ internal sealed class GestionDePedidos(SalesDbContext db, IModuleAuthorization a
 
     public async Task<ResultadoDeGestion> RegistrarPagoAsync(string code, RegistrarPagoManual input, CancellationToken ct)
     {
-        await authority.RequireAsync("sales", "pay", ct);
+        await AutorizarAsync("pay", ct);
         if (input.RequestId == Guid.Empty || !PaymentMethod.All.Contains(input.Method)
             || input.Amount < 0 || input.Amount > 9999999999.99m || decimal.Round(input.Amount, 2) != input.Amount
             || input.Reference?.Length > 200)
             return new(false, "Revisa el medio, el importe con hasta dos decimales y la referencia de hasta 200 caracteres.");
-        await using var tx = await TransaccionDeOperacion.AbrirSiHaceFaltaAsync(db, ct);
+        await using var tx = await TransaccionDeOperacion.AbrirSiHaceFaltaAsync(db, IsolationLevel.ReadCommitted, null, ct);
         var p = await BloqueoDePedido.ObtenerAsync(db, code, ct);
         if (p is null) return new(false, "El pedido no existe.");
         // Se relee tras esperar el bloqueo: no se usa una sesión o un permiso anterior a la espera.
-        var actor = await authority.RequireAsync("sales", "pay", ct);
+        var actor = await AutorizarAsync("pay", ct);
         var reference = string.IsNullOrWhiteSpace(input.Reference) ? null : input.Reference.Trim();
         var previous = await db.OrderPayments.AsNoTracking()
             .SingleOrDefaultAsync(x => x.OrderId == p.OrderId && x.ManualRequestId == input.RequestId, ct);
@@ -100,12 +102,12 @@ internal sealed class GestionDePedidos(SalesDbContext db, IModuleAuthorization a
 
     public async Task<ResultadoDeGestion> CambiarAsync(string code, CambiarPedido input, CancellationToken ct)
     {
-        await authority.RequireAsync("sales", "manage", ct);
+        await AutorizarAsync("manage", ct);
         if (input.Reason?.Length > 1000) return new(false, "El motivo admite hasta 1000 caracteres.");
-        await using var tx = await TransaccionDeOperacion.AbrirSiHaceFaltaAsync(db, ct);
+        await using var tx = await TransaccionDeOperacion.AbrirSiHaceFaltaAsync(db, IsolationLevel.ReadCommitted, null, ct);
         var p = await BloqueoDePedido.ObtenerAsync(db, code, ct);
         if (p is null) return new(false, "El pedido no existe.");
-        var actor = await authority.RequireAsync("sales", "manage", ct);
+        var actor = await AutorizarAsync("manage", ct);
         if (p.RowVersion != input.ExpectedVersion)
             return new(false, "El pedido cambió mientras lo revisabas. Actualiza el detalle antes de continuar.");
         var persona = StaffAttribution.De(actor.DisplayName, actor.LocalId, actor.HomeNode);
@@ -119,6 +121,11 @@ internal sealed class GestionDePedidos(SalesDbContext db, IModuleAuthorization a
         await tx.CompletarAsync(ct);
         return new(true);
     }
+
+    private Task<AuthorizedAdmin> AutorizarAsync(string operation, CancellationToken ct)
+        => db.Database.CurrentTransaction is { } transaction
+            ? authority.RequireInTransactionAsync("sales", operation, transaction.GetDbTransaction(), ct)
+            : authority.RequireAsync("sales", operation, ct);
 
     private void Cambiar(Order p, string next, StaffAttribution who, string? reason, DateTimeOffset now)
     {

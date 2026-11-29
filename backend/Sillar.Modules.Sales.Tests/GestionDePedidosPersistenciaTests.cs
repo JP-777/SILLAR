@@ -1,3 +1,4 @@
+using System.Data.Common;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using Sillar.Core.Contracts;
@@ -20,6 +21,11 @@ public sealed class GestionDePedidosPersistenciaTests(SalesDbFixture fixture) : 
         public int Calls { get; private set; }
         public int? DenyAt { get; init; }
         public List<string> Operations { get; } = [];
+        public Task<AuthorizedAdmin> RequireInTransactionAsync(string module, string operation, DbTransaction transaction, CancellationToken ct)
+        {
+            Assert.NotNull(transaction.Connection);
+            return RequireAsync(module, operation, ct);
+        }
         public Task<AuthorizedAdmin> RequireAsync(string module, string operation, CancellationToken ct)
         {
             Assert.Equal("sales", module); Operations.Add(operation);
@@ -27,6 +33,31 @@ public sealed class GestionDePedidosPersistenciaTests(SalesDbFixture fixture) : 
             return Task.FromResult(Person);
         }
     }
+    private sealed class SoloAutoridadAnterior : IModuleAuthorization
+    {
+        public Task<AuthorizedAdmin> RequireAsync(string module, string operation, CancellationToken ct)
+            => Task.FromResult(new AuthorizedAdmin(7, "Persona", "principal", "persona@prueba.test", AdminRole.Admin));
+    }
+
+    [Theory]
+    [InlineData("pay")]
+    [InlineData("manage")]
+    public async Task Sin_productor_transaccional_la_operacion_rechaza_sin_asentar(string operation)
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using var db = fixture.NuevoContexto(new Reloj());
+        await using var tx = await db.Database.BeginTransactionAsync(ct);
+        var p = await Crear(db);
+        var service = new GestionDePedidos(db, new SoloAutoridadAnterior(), new Reloj());
+        var denial = await Assert.ThrowsAsync<ModuleAccessDeniedException>(() => operation == "pay"
+            ? service.RegistrarPagoAsync(p.OrderCode, Pago(), ct)
+            : service.CambiarAsync(p.OrderCode, new("cancel", p.RowVersion, "Solicitud"), ct));
+        Assert.Equal(503, denial.StatusCode);
+        Assert.False(await db.OrderPayments.AnyAsync(x => x.OrderId == p.OrderId, ct));
+        Assert.False(await db.OrderStatusChanges.AnyAsync(x => x.OrderId == p.OrderId, ct));
+        Assert.Equal(OrderStatus.PendingPayment, p.Status);
+    }
+
     private static GestionDePedidos Gestion(SalesDbContext db, Autoridad? authority = null)
         => new(db, authority ?? new(), new Reloj());
     private static RegistrarPagoManual Pago(decimal amount = 10, bool canFulfill = true)

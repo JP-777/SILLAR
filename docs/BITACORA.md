@@ -1,7 +1,7 @@
 # Bitácora de SILLAR
 
 **Fecha de creación:** 14 de agosto de 2026, 23:25:09 -05:00 (America/Lima).
-**Última verificación de esta continuación:** 2026-11-28 22:20 -05:00 (America/Lima).
+**Última verificación de esta continuación:** 2026-11-29 08:15 -05:00 (America/Lima).
 **Commit verificado:** `8a3481f402460bb32c887b3d203cb2100ee8fc36` (octava corrida).
 
 ## Continuación: cierre único de SILLAR WEB — 26 de noviembre de 2026
@@ -18,6 +18,37 @@ aplazado y excluido del árbol integrado: Yape manual en M03 cubre v1. No fusion
 ni rebasar `main`. Se permiten commits y empujes de la rama de trabajo. El encargo
 del 26/11 sustituye las antiguas restricciones de aprobación por etapas de
 `CLAUDE.md`; las decisiones reversibles se toman y se registran.
+
+### 2026-11-29 08:15 -05:00 · CORE y Ventas completos; repetición pública siguiente
+
+- **Artefacto:** cambio local sobre `595914b740c9b96d24691435cdd39ce71635d474`, fijado en el commit siguiente. Fuentes de backend sin modificaciones durante ambas suites. `core-autoridad-01`: **488/488**, cero omitidas, salida 0, 23 segundos; `ventas-autoridad-01`: **792/792**, cero omitidas, salida 0, 9 minutos. Ambas bases propias retiradas. CORE conserva una advertencia CS8765 en `BaseGuionada.cs:188`, fichero no modificado; no se declara compilación de pruebas sin advertencias.
+- **Acreditado:** misma conexión y transacción para releer autoridad (`backend/Sillar.Core/Modularity/ModuleAuthorization.cs:20`), guarda en cobro/gestión (`backend/Sillar.Modules.Sales/Pedidos/GestionDePedidos.cs:124`), rechazo sin productor y de una base distinta, rollback ajeno, revocación tras espera y todas las regresiones de los dos proyectos. La mutación anterior volvió a verde con restauración exacta; no se repite sin un cambio que lo justifique.
+- **Arnés:** tipos E2E corregidos salida 0 en `m03-ciclo-tipos-04`. Se preservó el contexto del fallo anterior antes de la repetición. El siguiente ciclo se ejecutará con árbol limpio e incorporará compra pública y la autoridad corregida; todavía no tiene resultado.
+- **Leído para el siguiente pendiente:** la cuenta de cliente es local y su ficha se replica (`backend/Sillar.Modules.Crm/Domain/CustomerAccount.cs:8`). El aviso humano necesita atribución explícita sin confundir el origen de la ficha con el nodo de la cuenta; se conserva un borrador local, sin implementar ni dar por acreditado ese flujo.
+- **Errores de trabajo:** varias búsquedas iniciales supusieron rutas de clases; cuando no existieron se localizaron por contenido. No se tomó el resultado vacío como ausencia del servicio. La corrección funcional demostrada sigue siendo el agotamiento de conexiones, no esas búsquedas.
+- **Estado:** sin nueva puerta canónica; sin 6/6. No hay nuevas dependencias, claves ni configuración local en el cambio. `main` sigue en `58bb93a6f3021490a14c9144afd31fc7c02458a0`.
+
+### 2026-11-29 08:03 -05:00 · autoridad transaccional: verde focal y negativa demostrada
+
+- **Artefacto:** cambios locales sobre `595914b`, en `IModuleAuthorization`, `ModuleAuthorization`, `GestionDePedidos`, sus pruebas y las SPEC de CORE/Ventas. `cobro-pool-02`: **20/20**, cero omitidas, salida 0, 1 minuto 54 segundos de pruebas. Incluye una conexión, rollback del llamador, rechazo de Repeatable Read/Serializable y revocación de permiso o sesión mientras cobro/gestión esperan una fila bloqueada.
+- **Control negativo observado:** `cobro-mutacion-01` sustituyó temporalmente la segunda lectura por la fotografía previa. La prueba de revocación terminó **0/1**, sin omitidas: no lanzó la excepción esperada. Restaurada la fuente exacta SHA-256 `37abb3a0636314cc1bcfc070e2fa18546a880138aa5915f8f06901124658d7e4`, la repetición terminó **1/1**, sin omitidas. API recompilada sin advertencias, salida global 0, base propia eliminada. No queda la mutación.
+- **Ampliación antes de la suite completa:** se comprueba también la negativa cuando falta el productor transaccional y cuando la transacción pertenece a otra base. Estos casos adicionales aún no se dan por aprobados. Se corrige el diagnóstico viejo del fixture que afirmaba que Ventas no estaba incorporado a la puerta, y su comentario limitado a cuatro pruebas que ya no describe su uso.
+- **Sin comprobar:** suite completa de CORE/Ventas sobre este cambio, recorrido público corregido y puerta canónica. La última puerta completa sigue siendo la octava, sin 6/6. Sin dependencias nuevas.
+
+### 2026-11-29 07:17 -05:00 · reproducido el agotamiento de conexiones del cobro
+
+- **Artefacto:** producto `595914b` sin alterar; nueva prueba física local y corrección del selector E2E aún sin commit. `cobro-pool-01`: **0 aprobadas/1 fallida**, cero omitidas, salida 1; base propia retirada. El error real fue `connection pool has been exhausted`, límite una conexión y espera 3 segundos, desde `ModuleAuthorization` llamado después del bloqueo en `GestionDePedidos.RegistrarPagoAsync`.
+- **Decisión aplicada:** extender `IModuleAuthorization` con lectura dentro de la transacción del llamador. La implementación ausente rechaza con 503. CORE presta un contexto sobre esa conexión, verifica misma dirección/base y aislamiento Read Committed, y reutiliza la misma evaluación de licencia, activación, sesión y permiso; no abre otra conexión ni confirma, revierte o cierra la ajena. Ventas usa este camino también si recibe una transacción ya abierta y abre las propias explícitamente con Read Committed.
+- **Descartado:** aumentar el pool o conservar el permiso previo; ninguno resuelve la dependencia circular ni una revocación durante la espera. Se adaptan los dobles existentes de Ventas y la construcción directa de CORE. Sin migración ni dependencia nueva.
+- **Verificación siguiente:** conexión única, rollback ajeno, rechazo de aislamientos con instantánea antigua y revocación de permiso/sesión bajo bloqueo real. Todavía no se afirma verde del cambio.
+
+### 2026-11-29 07:14 -05:00 · ciclo público rojo y reproducción de autoridad en preparación
+
+- **Artefacto observado:** `595914b740c9b96d24691435cdd39ce71635d474`, árbol limpio durante `m03-ciclo-03`. Rama empujada; `main` intacto. El ciclo ampliado terminó **0 aprobadas/1 fallida**, sin omitidas, salida 1; el stack propio fue retirado. No es una corrida canónica ni acredita el resto del recorrido.
+- **Error propio del arnés:** el alta de cliente esperaba `getByLabel('Correo', { exact: true })`; el contexto de error muestra el campo, pero el texto de la etiqueta incluye la marca de requerido. Se usa el nombre accesible del textbox para correo y la etiqueta no exacta para contraseña, como los recorridos CRM existentes. Se limita cada acción a 20 segundos: el límite global de 15 minutos sigue reservado para el ciclo físico completo, no para esperar un selector inexistente.
+- **Leído:** `GestionDePedidos` relee CORE después del bloqueo usando la autoridad ordinaria. **Deducido, pendiente de demostrar:** con el pool limitado a una conexión esa relectura puede esperar la conexión que el propio pedido retiene. Se añade `CobroConConexionUnicaTests`, con instalación real, sesión y permisos persistentes; el registro de módulos en memoria es el único doble de disponibilidad. Se prepara también revocación mientras la operación espera una fila bloqueada.
+- **Entorno:** la revisión automática rechazó ejecutar la consulta de estado por cuota agotada; JP restableció y pidió continuar. Se recuperó el resultado del fichero, no del silencio. Los borradores permanecieron fuera del producto mientras el ciclo estaba activo. Sin dependencias nuevas.
+- **Pendientes:** confirmar la reproducción y corregir si corresponde; repetir compra pública; aviso del cliente separado del cobro, restantes módulos y puerta completa. No hay 6/6.
 
 ### 2026-11-28 22:29 -05:00 · configuración física aprobada y control negativo del historial
 

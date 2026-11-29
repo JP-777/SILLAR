@@ -73,8 +73,8 @@ async function compraPublica(page: Page) {
   const email = `compra-${randomUUID()}@ciclo.test`; const password = `${randomUUID()}aA!7`;
   await page.goto('/crear-cuenta');
   await page.getByLabel('Nombre completo').fill('Cliente de compra pública');
-  await page.getByLabel('Correo', { exact: true }).fill(email);
-  await page.getByLabel('Contraseña', { exact: true }).fill(password);
+  await page.getByRole('textbox', { name: 'Correo', exact: true }).fill(email);
+  await page.getByLabel('Contraseña').fill(password);
   await page.getByRole('button', { name: 'Crear cuenta', exact: true }).click();
   await expect(page.getByText('Solicitud procesada', { exact: true })).toBeVisible();
   // Se acredita el recorrido de compra; el envío del correo pertenece a las pruebas M04.
@@ -82,8 +82,8 @@ async function compraPublica(page: Page) {
   await page.goto(`/producto/${slug}`);
   await page.getByRole('link', { name: 'Elegir para recojo en tienda', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Entrar a mi cuenta', exact: true })).toBeVisible();
-  await page.getByLabel('Correo', { exact: true }).fill(email);
-  await page.getByLabel('Contraseña', { exact: true }).fill(password);
+  await page.getByRole('textbox', { name: 'Correo', exact: true }).fill(email);
+  await page.getByLabel('Contraseña').fill(password);
   await page.getByRole('button', { name: 'Entrar', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Elegir cantidad', exact: true })).toBeVisible();
   await page.getByLabel('Cantidad', { exact: true }).fill('2');
@@ -138,7 +138,7 @@ async function compraPublica(page: Page) {
 }
 
 test('[M03-CICLO] compra pública, configuración, pago vencido, permisos y reinstalación', async ({ page }, info) => {
-  test.setTimeout(900_000); await loginAsE2eAdmin(page);
+  test.setTimeout(900_000); page.setDefaultTimeout(20_000); await loginAsE2eAdmin(page);
   const initial = (await capacidadesActivas(page)).sort(); expect(initial).not.toContain('sales');
   const response = await page.request.get('/api/admin/auth/me'); expect(response.ok()).toBe(true);
   const actor = await response.json() as { id: number; fullName: string }; actorId = actor.id;

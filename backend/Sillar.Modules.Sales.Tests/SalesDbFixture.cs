@@ -69,10 +69,8 @@ public sealed class SalesDbFixture
 
             throw new InvalidOperationException(
                 $"El schema 'sales' no está migrado en '{baseDeDatos}', así que estas " +
-                "pruebas de persistencia no pueden correr. En la puerta canónica esto " +
-                "ocurrirá hasta que Integración añada Sillar.Modules.Sales a la lista " +
-                "de módulos de scripts/verificar.mjs — es la costura §j de " +
-                "docs/modules/sales/ESCALADAS-M03.md, pedida y no aplicada.");
+                "pruebas de persistencia no pueden correr. Aplica las migraciones de " +
+                "Ventas sobre la base de pruebas o ejecuta la puerta canónica, que prepara su propia base.");
         }
     }
 
@@ -90,8 +88,8 @@ public sealed class SalesDbFixture
     /// Ejecuta un escenario en una base creada por esta llamada e instalada por el Host real.
     /// </summary>
     /// <remarks>
-    /// Esta costura es aditiva y solo la usan los cuatro escenarios de
-    /// <c>UnaConexionBajoElBloqueoPersistenciaTests</c> que necesitan una moneda acreditada.
+    /// Los escenarios de moneda, confirmación y cobro que requieren una instalación real
+    /// usan esta base propia con moneda acreditada y permisos persistentes.
     /// La base compartida de la puerta sirve únicamente para identificar el servidor desechable;
     /// ni se modifica ni se usa para establecer PEN.
     /// </remarks>

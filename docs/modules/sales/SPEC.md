@@ -2,9 +2,9 @@
 
 ## Mandato vigente de cierre — 26 de noviembre de 2026
 
-**Última verificación de esta revisión:** 2026-11-28 22:20 -05:00 (America/Lima).
+**Última verificación de esta revisión:** 2026-11-29 07:59 -05:00 (America/Lima).
 
-**Commit contrastado:** `101d2778f73d494534eebb79d347258d3549e5fb` (carrito físico acreditado), más configuración/serie anual locales descritas en bitácora y aún sin cierre público E2E.
+**Commit contrastado:** `595914b740c9b96d24691435cdd39ce71635d474` (configuración y serie anual integradas), más corrección local de autoridad transaccional; aún sin cierre público E2E.
 La fecha de creación histórica se conserva debajo.
 
 JP autorizó completar WEB y resolver la implementación en la rama de trabajo.
@@ -33,7 +33,7 @@ alinearán al mandato actual y cada diferencia se registrará en la bitácora.
 El mandato vigente sustituye las esperas históricas por atribución o aprobación por etapas.
 Las operaciones declaradas son `sales/read` y `sales/manage` (editor), y `sales/pay`
 (administrador), y `sales/configure` (administrador). CORE conserva los permisos locales y se consulta dentro de la operación,
-también después de esperar un bloqueo; no se acepta identidad enviada en el cuerpo HTTP.
+también después de esperar un bloqueo, en la misma conexión y transacción Read Committed del pedido; no se acepta identidad enviada en el cuerpo HTTP. La ausencia del productor transaccional rechaza, nunca conserva el permiso previo.
 
 - El pago manual conserva medio Yape o efectivo, importe, moneda congelada del pedido,
   referencia opcional, hora del registro y fotografía de autoría. La comparación con el
@@ -89,7 +89,7 @@ recorrido público completo y nueva puerta siguen pendientes. Carrito en `101d27
 779/779 y Catálogo 59/59 sin omisiones. La nueva configuración pasó 788/788 sin omisiones tras corregir el ejecutor de dos pruebas SQL.
 Down y Up completos sin datos pasaron; retirar el trigger de historial produjo dos rojas y
 restaurarlo devolvió dos verdes. Cada artefacto y corrida se registra en la bitácora. Tipos frontend/E2E y fronteras pasan. Ninguna comprobación parcial
-sustituye el ciclo físico y la puerta canónica.
+sustituye el ciclo físico y la puerta canónica. La autoridad de cobro y gestión pasó 20 pruebas focalizadas con conexión única, rollback ajeno y revocación concurrente; la retirada deliberada de la segunda lectura produjo una roja y la restauración exacta devolvió una verde. El cambio completo pasó Ventas 792/792 y CORE 488/488, sin omisiones; falta la repetición del navegador y la nueva puerta.
 
 
 

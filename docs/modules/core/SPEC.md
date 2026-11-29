@@ -1,8 +1,8 @@
 # SPEC — CORE · Núcleo de plataforma
 
 **Fecha de creación:** 13 de agosto de 2026, America/Lima (alta en `baa7144307dd0cc0db5109531c351e1bc9e300d9`).
-**Fecha de última verificación:** 27 de noviembre de 2026, America/Lima.
-**Commit contrastado:** `6ea2d74fd4471d2ded81d3e104d740ac4ad19863` más cambios locales de licencias y permisos; acreditación pendiente.
+**Fecha de última verificación:** 2026-11-29 07:59 -05:00, America/Lima.
+**Commit contrastado:** `595914b740c9b96d24691435cdd39ce71635d474` más autoridad transaccional local; CORE 488/488 y Ventas 792/792 aprobadas sin omisiones; nueva puerta integral pendiente.
 
 - **Código:** `core`
 - **Schema:** `core`
@@ -193,6 +193,15 @@ Solo una sesión vigente de superadministración configura excepciones mediante
 `GET /api/admin/module-permissions` devuelve las operaciones actualmente
 permitidas a la sesión. La activación también comprueba la sesión dentro de
 su servicio, sin aceptar una identidad entregada por el llamador.
+
+**Autoridad bajo una transacción (29/11/2026):** `IModuleAuthorization.RequireInTransactionAsync`
+comparte exactamente la evaluación anterior sobre una conexión prestada y una transacción
+viva de la misma dirección y base de CORE. Exige Read Committed para leer después de un
+bloqueo; rechaza una implementación ausente o una instantánea incompatible con 503.
+No abre otra conexión ni confirma, revierte o cierra la del llamador. Una operación que
+esperó un bloqueo vuelve a comprobar licencia, activación, sesión y permiso antes de escribir;
+la fotografía humana se obtiene de esa segunda lectura. M03 cobra y cambia estados usando
+este contrato, incluso cuando recibe una transacción ya abierta. No hay caché positiva.
 
 ### 4.5 `core.admin_users`
 
