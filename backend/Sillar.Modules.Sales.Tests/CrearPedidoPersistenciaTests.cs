@@ -80,7 +80,7 @@ public sealed class CrearPedidoPersistenciaTests(SalesDbFixture fixture)
             db,
             new CongeladorDeCliente(new Dobles.M04Dice(Dobles.Cliente(cliente, verificado))),
             catalogo,
-            new OrderCodeAllocator(db, new Sillar.Shared.Replication.NodeIdentity("principal"), new Dobles.RelojFijo(Ahora)),
+            new OrderCodeAllocator(db, new Dobles.RelojFijo(Ahora)),
             new Dobles.AjustesDice(),
             new Dobles.MonedaDice("PEN"),
             new Dobles.RelojFijo(Ahora),
@@ -91,7 +91,7 @@ public sealed class CrearPedidoPersistenciaTests(SalesDbFixture fixture)
         var v = await db.Database
             .SqlQueryRaw<int>(
                 "SELECT COALESCE(MAX(last_number), 0) AS \"Value\" FROM sales.order_series " +
-                "WHERE node_code = 'principal' AND year = 2026")
+                "WHERE node_code = 'instalacion-web' AND year = 2026")
             .ToListAsync(ct);
         return v.Count == 0 ? 0 : v[0];
     }
@@ -120,7 +120,7 @@ public sealed class CrearPedidoPersistenciaTests(SalesDbFixture fixture)
 
         Assert.True(r.Creado);
         Assert.Equal(25.50m, r.TotalAmount);                     // 8.50 × 3, calculado aquí
-        Assert.StartsWith("P-2026-", r.OrderCode!, StringComparison.Ordinal);
+        Assert.StartsWith("2026-", r.OrderCode!, StringComparison.Ordinal);
         Assert.Equal(Ahora.AddHours(48), r.PaymentDueAt);
 
         var pedido = await db.Orders.AsNoTracking().SingleAsync(o => o.OrderCode == r.OrderCode, ct);

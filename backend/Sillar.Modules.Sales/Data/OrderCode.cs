@@ -4,7 +4,7 @@ using Sillar.Shared.Data.Numbering;
 namespace Sillar.Modules.Sales.Data;
 
 /// <summary>
-/// Compone y reconoce el código visible de un pedido: <c>P-2026-0147</c>.
+/// Compone el código vigente <c>2026-0147</c> y reconoce también códigos históricos con prefijo.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -14,8 +14,8 @@ namespace Sillar.Modules.Sales.Data;
 /// consulta.
 /// </para>
 /// <para>
-/// El formato lo rectificó JP el 27 de septiembre de 2026: <b>etiqueta del nodo,
-/// año y correlativo</b>.
+/// El encargo de cierre del 26 de noviembre de 2026 establece año y correlativo.
+/// El formato anterior con etiqueta se conserva únicamente para compatibilidad histórica.
 /// </para>
 /// </remarks>
 public static class OrderCode
@@ -58,14 +58,23 @@ public static class OrderCode
     /// <summary>Cuántos dígitos lleva el correlativo, rellenando con ceros.</summary>
     /// <remarks>
     /// Cuatro, como el ejemplo ratificado. <b>No es un techo:</b> el número 10 000
-    /// de un año se escribiría con cinco dígitos y seguiría siendo válido y
-    /// ordenable como texto dentro de su año, porque el año va delante. Rellenar es
+    /// de un año se escribiría con cinco dígitos y seguiría siendo válido. La lista se ordena por fecha, no por este texto. Rellenar es
     /// para que se lea alineado, no para limitar.
     /// </remarks>
     public const int CorrelativeDigits = 4;
 
+    /// <summary>Código vigente de WEB: año de Lima y correlativo anual de la instalación.</summary>
+    public static string Componer(int year, int correlative)
+    {
+        if (year is < 2000 or > 9999)
+            throw new ArgumentOutOfRangeException(nameof(year), "El año debe tener cuatro cifras entre 2000 y 9999.");
+        if (correlative < 1)
+            throw new ArgumentOutOfRangeException(nameof(correlative), "El correlativo empieza en 1.");
+        return $"{year.ToString(CultureInfo.InvariantCulture)}-{correlative.ToString(CultureInfo.InvariantCulture).PadLeft(CorrelativeDigits, '0')}";
+    }
+
     /// <summary>
-    /// Compone el código a partir de sus tres piezas.
+    /// Compone un código histórico con etiqueta; la compra vigente usa la sobrecarga de dos piezas.
     /// </summary>
     /// <param name="seriesLabel">
     /// La etiqueta visible del nodo, derivada de su código y fijada en la
@@ -118,7 +127,7 @@ public static class OrderCode
     /// exige que exista. Reconocer la forma <b>no</b> afirma que el pedido exista.
     /// </para>
     /// <para>
-    /// <b>Las reglas salen de <see cref="Componer"/>, no de una suposición:</b> se lee
+    /// <b>Las reglas salen de <see cref="Componer(string, int, int)"/>, no de una suposición:</b> se lee
     /// por la derecha —así una etiqueta con guiones sigue funcionando—, el correlativo
     /// lleva al menos <see cref="CorrelativeDigits"/> dígitos y nunca es cero porque
     /// la serie empieza en 1, y los dígitos son los ASCII que emite
@@ -150,10 +159,14 @@ public static class OrderCode
         }
 
         var penultimo = codigo.LastIndexOf('-', ultimo - 1);
-        if (penultimo <= 0)
+        if (penultimo == 0) return false;
+        if (penultimo < 0)
         {
-            // <= 0 cubre las dos: no hay segundo guion, o la etiqueta está vacía.
-            return false;
+            var year = codigo.AsSpan(0, ultimo);
+            var number = codigo.AsSpan(ultimo + 1);
+            return year.Length == 4 && SoloDigitosAscii(year) && year[0] >= '2'
+                && number.Length >= CorrelativeDigits && SoloDigitosAscii(number)
+                && number.IndexOfAnyExcept('0') >= 0;
         }
 
         var correlativo = codigo.AsSpan(ultimo + 1);

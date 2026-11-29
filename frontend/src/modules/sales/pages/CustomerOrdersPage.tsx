@@ -4,6 +4,7 @@ import { Button, EmptyState } from '../../../shared/ui';
 import { customerSales } from '../customerService';
 import { amount, date, orderStates } from '../format';
 import { useSalesResource } from '../useSalesResource';
+import { PaymentInstructions } from './PaymentInstructions';
 import { ShopShell } from './CartPage';
 
 export function CustomerOrderPage() {
@@ -21,9 +22,10 @@ export function CustomerOrderPage() {
         <p>Recibido: {date(state.data.placedAt)}</p><p>Plazo para pagar: {date(state.data.paymentDueAt)}</p>
         <p>Recojo en tienda. El pedido no reserva existencias. El personal confirmará cuándo está listo.</p>
         {state.data.status === 'expired' && <p>El plazo venció y tu pedido sigue abierto. Contacta con la tienda para coordinar la atención y el pago.</p>}
-        {state.data.status === 'pending_payment' && <p>La tienda verifica los pagos manualmente. <Link to="/contacto">Consulta las instrucciones de pago</Link>.</p>}
+
         <Button variant="secondary" onClick={reload}>Actualizar estado</Button>
       </section>
+      {['pending_payment', 'payment_to_verify', 'expired'].includes(state.data.status) && <PaymentInstructions />}
       <ul className="sa-list">{state.data.lines.map((line, i) => <li className="sa-panel" key={i}>
         <strong>{line.productName}</strong>{line.variantValue && <p>{line.variantValue}</p>}
         <p>{line.quantity} {line.saleUnit ?? 'unidades'} × {amount(line.unitPrice, state.data.currencyCode)} = {amount(line.subtotal, state.data.currencyCode)}</p>

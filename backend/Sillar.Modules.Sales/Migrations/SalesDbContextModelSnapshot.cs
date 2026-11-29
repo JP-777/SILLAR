@@ -110,6 +110,115 @@ namespace Sillar.Modules.Sales.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Sillar.Modules.Sales.Domain.CheckoutSettings", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    b.Property<int>("PaymentDueHours")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(48)
+                        .HasColumnName("payment_due_hours");
+
+                    b.Property<string>("PaymentInstructions")
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)")
+                        .HasColumnName("payment_instructions");
+
+                    b.Property<Guid>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("version")
+                        .HasDefaultValueSql("gen_random_uuid()");
+
+                    b.Property<string>("YapeHolder")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("yape_holder");
+
+                    b.Property<string>("YapePhone")
+                        .HasMaxLength(9)
+                        .HasColumnType("character varying(9)")
+                        .HasColumnName("yape_phone");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("checkout_settings", "sales", t =>
+                        {
+                            t.HasCheckConstraint("ck_checkout_settings_hours", "payment_due_hours BETWEEN 1 AND 720");
+
+                            t.HasCheckConstraint("ck_checkout_settings_singleton", "id = 1");
+
+                            t.HasCheckConstraint("ck_checkout_settings_yape", "(yape_phone IS NULL AND yape_holder IS NULL) OR (yape_phone IS NOT NULL AND yape_phone ~ '^9[0-9]{8}$' AND yape_holder IS NOT NULL AND btrim(yape_holder) <> '')");
+                        });
+                });
+
+            modelBuilder.Entity("Sillar.Modules.Sales.Domain.CheckoutSettingsChange", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityAlwaysColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("ActorHomeNode")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("actor_home_node");
+
+                    b.Property<int>("ActorLocalId")
+                        .HasColumnType("integer")
+                        .HasColumnName("actor_local_id");
+
+                    b.Property<string>("ActorName")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("actor_name");
+
+                    b.Property<DateTimeOffset>("ChangedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("changed_at");
+
+                    b.Property<int>("PaymentDueHours")
+                        .HasColumnType("integer")
+                        .HasColumnName("payment_due_hours");
+
+                    b.Property<string>("PaymentInstructions")
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)")
+                        .HasColumnName("payment_instructions");
+
+                    b.Property<Guid>("Version")
+                        .HasColumnType("uuid")
+                        .HasColumnName("version");
+
+                    b.Property<string>("YapeHolder")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("yape_holder");
+
+                    b.Property<string>("YapePhone")
+                        .HasMaxLength(9)
+                        .HasColumnType("character varying(9)")
+                        .HasColumnName("yape_phone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Version")
+                        .IsUnique();
+
+                    b.ToTable("checkout_settings_changes", "sales", t =>
+                        {
+                            t.HasCheckConstraint("ck_checkout_settings_changes_actor", "btrim(actor_name) <> '' AND actor_local_id > 0 AND btrim(actor_home_node) <> ''");
+                        });
+                });
+
             modelBuilder.Entity("Sillar.Modules.Sales.Domain.Order", b =>
                 {
                     b.Property<Guid>("OrderId")

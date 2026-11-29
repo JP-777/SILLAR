@@ -79,16 +79,10 @@ internal static class Dobles
             => throw new InvalidOperationException("M03 es solo recojo: no pide la variante con dirección.");
     }
 
-    /// <summary>Ajustes mínimos: etiqueta de serie y plazo.</summary>
-    internal sealed class AjustesDice(string? etiqueta = "P", int horas = 48) : ISettingsReader
+    /// <summary>Plazo de pago capturado antes de abrir la transacción.</summary>
+    internal sealed class AjustesDice(int horas = 48) : IPlazoDePago
     {
-        public string? Get(string key)
-            => key == SalesSettingsKeys.OrderSeriesLabel ? etiqueta : null;
-
-        public T? Get<T>(string key)
-            => key == SalesSettingsKeys.PaymentDueHours && horas is T h ? h : default;
-
-        public IReadOnlyDictionary<string, string> GetPublic() => new Dictionary<string, string>();
+        public Task<int> LeerHorasAsync(CancellationToken ct) => Task.FromResult(horas);
     }
 
     internal sealed class RelojFijo(DateTimeOffset ahora) : TimeProvider

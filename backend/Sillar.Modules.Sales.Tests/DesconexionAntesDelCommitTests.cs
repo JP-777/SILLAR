@@ -197,7 +197,7 @@ public sealed class DesconexionAntesDelCommitTests
         var r = await m.CrearAsync();
 
         Assert.True(r.Creado);
-        Assert.Equal("P-2026-0007", r.OrderCode);
+        Assert.Equal("2026-0007", r.OrderCode);
         Assert.Equal("COMMIT", m.Base.Pasos[^1]);
         Assert.DoesNotContain("ROLLBACK", m.Base.Pasos);
     }
@@ -433,7 +433,7 @@ public sealed class DesconexionAntesDelCommitTests
             contexto,
             new CongeladorDeCliente(new Dobles.M04Dice(Dobles.Cliente(Guid.CreateVersion7()))),
             new Dobles.CatalogoDice().Con(Item, activo: true, precio: 8.50m),
-            new OrderCodeAllocator(contexto, new NodeIdentity("prueba"), new Dobles.RelojFijo(Ahora)),
+            new OrderCodeAllocator(contexto, new Dobles.RelojFijo(Ahora)),
             new Dobles.AjustesDice(),
             new AutoridadDeMonedaDeCore(
                 new CorePrevia(),

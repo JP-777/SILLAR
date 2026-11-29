@@ -48,7 +48,7 @@ public sealed class NumeracionTests
     {
         var nocheVieja = new DateTimeOffset(2027, 1, 1, 1, 0, 0, TimeSpan.Zero);
 
-        Assert.Equal("P-2026-0147", OrderCode.Componer("P", OrderCode.AnioDe(nocheVieja), 147));
+        Assert.Equal("2026-0147", OrderCode.Componer(OrderCode.AnioDe(nocheVieja), 147));
     }
 
     [Fact]
@@ -86,35 +86,32 @@ public sealed class NumeracionTests
         var db = new SalesDbContext(
             opciones, new NodeIdentity("principal"), TimeProvider.System);
 
-        return new OrderCodeAllocator(db, new NodeIdentity("principal"), TimeProvider.System);
+        return new OrderCodeAllocator(db, TimeProvider.System);
     }
 
     [Fact]
     public async Task Fuera_de_una_transaccion_el_numerador_se_niega_a_numerar()
     {
         var error = await Assert.ThrowsAsync<InvalidOperationException>(
-            () => SinTransaccion().SiguienteAsync("P", TestContext.Current.CancellationToken));
+            () => SinTransaccion().SiguienteAsync(TestContext.Current.CancellationToken));
 
         Assert.Contains("transacción", error.Message, StringComparison.Ordinal);
         Assert.Contains("hueco", error.Message, StringComparison.Ordinal);
     }
 
     [Fact]
-    public async Task La_guarda_de_transaccion_actua_antes_de_mirar_la_etiqueta()
+    public async Task La_guarda_de_transaccion_no_depende_de_ajustes_de_instalacion()
     {
-        // Sin etiqueta de serie Y sin transacción, gana la transacción: la guarda va
-        // primero a propósito, para que el mensaje señale la causa que el llamador
-        // puede arreglar sin tocar la instalación. Desde R10-E13-D la etiqueta llega como
-        // argumento —el numerador ya no lee la configuración—, y el orden se mantiene.
+        // La falta de transacción se rechaza antes de abrir conexión.
         var opciones = new DbContextOptionsBuilder<SalesDbContext>()
             .UseNpgsql("Host=localhost;Database=no_se_usa;Username=nadie;Password=nada")
             .Options;
 
         var db = new SalesDbContext(opciones, new NodeIdentity("principal"), TimeProvider.System);
-        var numerador = new OrderCodeAllocator(db, new NodeIdentity("principal"), TimeProvider.System);
+        var numerador = new OrderCodeAllocator(db, TimeProvider.System);
 
         var error = await Assert.ThrowsAsync<InvalidOperationException>(
-            () => numerador.SiguienteAsync(null, TestContext.Current.CancellationToken));
+            () => numerador.SiguienteAsync(TestContext.Current.CancellationToken));
 
         Assert.Contains("transacción", error.Message, StringComparison.Ordinal);
         Assert.DoesNotContain(SalesSettingsKeys.OrderSeriesLabel, error.Message, StringComparison.Ordinal);

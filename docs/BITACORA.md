@@ -1,7 +1,7 @@
 # Bitácora de SILLAR
 
 **Fecha de creación:** 14 de agosto de 2026, 23:25:09 -05:00 (America/Lima).
-**Última verificación de esta continuación:** 2026-11-28 09:50 -05:00 (America/Lima).
+**Última verificación de esta continuación:** 2026-11-28 22:20 -05:00 (America/Lima).
 **Commit verificado:** `8a3481f402460bb32c887b3d203cb2100ee8fc36` (octava corrida).
 
 ## Continuación: cierre único de SILLAR WEB — 26 de noviembre de 2026
@@ -18,6 +18,34 @@ aplazado y excluido del árbol integrado: Yape manual en M03 cubre v1. No fusion
 ni rebasar `main`. Se permiten commits y empujes de la rama de trabajo. El encargo
 del 26/11 sustituye las antiguas restricciones de aprobación por etapas de
 `CLAUDE.md`; las decisiones reversibles se toman y se registran.
+
+### 2026-11-28 22:29 -05:00 · configuración física aprobada y control negativo del historial
+
+- **Artefacto:** cambios locales sobre `101d2778f73d494534eebb79d347258d3549e5fb`, que se fijan en el commit siguiente. Backend sin cambios durante la suite; las mejoras de interfaz y la bitácora se completaron mientras corría. `configuracion-fisicas-02`: **788/788**, cero omitidas, salida 0, 7 minutos 31 segundos. Base propia eliminada. Down completo sin datos y Up posterior terminaron 0 antes de las pruebas.
+- **Observado:** se conserva el máximo histórico de la serie y un rollback devuelve el número; la edición conserva fotografía de autoría; un fallo al insertar evidencia no confirma la configuración sola. Las guardas internas rechazan lectura, escritura e historial sin permiso; los datos inválidos y una versión antigua no modifican configuración.
+- **Control negativo observado:** `configuracion-mutacion-01`, en otra base propia. Desactivar únicamente el trigger de historial produjo **0 aprobadas/2 fallidas**: SQL pudo actualizar y borrar sin la excepción esperada. Al habilitarlo, **2/2**, cero omitidas, salida global 0. Se eliminó la base; no se alteraron fuentes ni binarios para este control.
+- **Interfaz:** se impide confirmar con una cantidad editada sin guardar; solo se edita una línea a la vez y se puede restablecerla. Guardar una representación equivalente como `02` libera la confirmación. Los campos numéricos conservan texto mientras se editan para no introducir NaN al vaciarlos. Tipos frontend y E2E finales salida 0; fronteras 34/34 e higiene 18/18 acreditaron la composición del cambio.
+- **Siguiente:** ciclo M03 ampliado sobre commit limpio, todavía sin resultado. No hay nueva puerta canónica. Sigue pendiente el aviso del cliente, la comprobación del cobro con pool único y los restantes cierres del producto.
+
+### 2026-11-28 22:20 -05:00 · configuración y serie anual integradas; repetición física pendiente
+
+- **Artefacto:** `101d2778f73d494534eebb79d347258d3549e5fb` más cambios locales. Nuevos `CheckoutSettings`, `CheckoutSettingsChange`, configuraciones EF, `ConfiguracionDeCompra`, rutas HTTP y pantalla de configuración. Permiso `sales/configure` declarado en CORE y exigido dentro de las operaciones. Publicación separada del plazo e instrucciones, sin autoría interna ni versión de edición.
+- **Migración:** `20261128223201_ConfiguracionDeCompraYSerieAnual`, generada por EF y completada con semilla 48 horas, historial inmutable, negativa de reversión con evidencia y elevación del contador anual. No se reescriben códigos históricos ni se elimina un contador al revertir. El código nuevo usa el año de Lima y ámbito fijo de instalación, no el nombre del nodo. Sin dependencias nuevas.
+- **Observado:** compilación backend y generación de migración con salida 0; lógica focalizada **59/59**, cero omitidas. Tipos frontend y E2E salida 0, fronteras **34/34**, higiene **18/18**, sin omitidas. Una advertencia de referencia XML ambigua se corrigió después de la primera compilación.
+- **Primera suite física:** **786 aprobadas y 2 fallidas de 788**, cero omitidas, 5 minutos 58 segundos, salida 1; base propia eliminada. La migración Up se aplicó. Las pruebas rojas eran de continuidad de serie y guarda Down; ambas se detuvieron antes de ejecutar SQL porque `ExecuteSqlRawAsync` interpretó las llaves de regex como parámetros de formato. **Error propio del arnés:** se reemplazó por DbCommand literal unido a la misma transacción. No se cambió la regla del producto para obtener verde.
+- **En ejecución:** repetición completa `configuracion-fisicas-02`, añadiendo Down completo sin datos y Up posterior. Todavía no se afirma su resultado. Las 779 pruebas anteriores pertenecen a `101d277`, no a esta nueva migración.
+- **Recorrido preparado:** se amplió M03-CICLO con configuración desde panel, registro y acceso por interfaz, retorno a selección, carrito, negativa HTTP ante precio cambiado, revisión, compra, reintento sin duplicación, aislamiento de otra cuenta y captura móvil. La verificación de correo del cliente efímero se prepara por SQL; este recorrido no acredita entrega de correo. Sigue sin ejecución de navegador del nuevo alcance.
+- **Entorno:** una revisión automática agotó su plazo; el reintento permitido funcionó. Más tarde la cuota impidió ejecutar tres comprobaciones; JP restableció y ordenó continuar. Se recuperaron las evidencias y se ejecutaron las comprobaciones, sin atribuir al producto esos rechazos.
+- **Pendientes:** aviso del cliente separado de cobro, pool único en la autoridad del cobro, cobertura monetaria M10, resto de cierres WEB y puerta completa. No hay nueva corrida canónica ni 6/6.
+
+### 2026-11-28 · 17:29 -05:00 · carrito físico acreditado; numeración y configuración en construcción
+
+- **Artefacto observado:** `101d2778f73d494534eebb79d347258d3549e5fb` limpio durante `carrito-fisicas-02`: Catálogo **59/59**, Ventas **779/779**, cero omitidas, salida 0. Ventas duró 6 minutos 13 segundos. Base propia eliminada al terminar. La rama remota quedó respaldada hasta este commit; `main` intacto.
+- **Acreditado físicamente:** dos confirmaciones simultáneas con autoridad monetaria CORE crean un pedido; una conexión basta para checkout; SQL no reescribe ni borra su identidad. No acredita todavía el pool de una conexión del cobro manual ni el recorrido público.
+- **Decisión de producto aplicada a continuación:** el mandato vigente de JP prevalece sobre la antigua ratificación con prefijo. Los pedidos nuevos usarán `2026-0147`, con contador anual de la instalación WEB, independiente del nombre del nodo; los códigos históricos siguen reconocibles y no se reescriben. La migración elevará el contador hasta la mayor numeración ya conservada. No se construye federación ERP.
+- **Configuración elegida:** tabla local propia con plazo inicial de 48 horas, rango de edición 1–720 horas naturales, celular/titular Yape e instrucciones opcionales sin datos inventados. Se conserva el plazo de cada pedido. Configuración y fotografía de su autor se guardarán juntas, con historial local inmutable; el panel no migrará. La comparación de versión impedirá sobrescribir una edición concurrente.
+- **Pruebas históricas:** las pruebas de captura de etiqueta se adaptarán a la captura anticipada del plazo, manteniendo las barreras de conexión, transacción y rollback. La negativa por falta de etiqueta deja de representar el contrato vigente: se registra esta sustitución, sin saltar pruebas. El reconocedor y el compositor antiguo se conservan para compatibilidad de datos y los candidatos de correlación aplazados.
+- **Sin comprobar:** los cambios descritos como siguientes aún son borradores; no se anticipa su compilación. Sin dependencias nuevas. La puerta canónica permanece en la octava corrida, 1–5 aprobadas y etapa 6 con 198 aprobadas/1 fallida, sin 6/6.
 
 ### 2026-11-28 · 17:20 -05:00 · precio revisado: negativa demostrada y restauración exacta
 

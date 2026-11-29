@@ -467,14 +467,19 @@ public sealed class CosturaMonetariaTests
         Assert.Equal(
             [
                 "Sillar.Modules.Sales/Commercial/CommercialReadOnlyEvaluation.cs", // solo lo nombra para decir que no lo usa
-                "Sillar.Modules.Sales/Data/OrderCodeAllocator.cs",                 // ídem: va por SQL directo
                 "Sillar.Modules.Sales/Data/SalesDbContext.cs",                     // la sobrecarga con la guarda de origen
                 "Sillar.Modules.Sales/Pedidos/CarritoDeCliente.cs", // solo guarda selección; delega la compra en el creador
+                "Sillar.Modules.Sales/Pedidos/ConfiguracionDeCompra.cs", // configura plazo e instrucciones; no crea documentos monetarios
                 "Sillar.Modules.Sales/Pedidos/CreadorDePedidos.cs",
                 "Sillar.Modules.Sales/Pedidos/GestionDePedidos.cs", // cobra en la moneda congelada del pedido
                 "Sillar.Modules.Sales/Pedidos/VencimientoDePlazos.cs",
             ],
             guardan);
+
+        var configuracion = File.ReadAllText(Ruta("Sillar.Modules.Sales/Pedidos/ConfiguracionDeCompra.cs"));
+        Assert.DoesNotContain("Orders", configuracion, StringComparison.Ordinal);
+        Assert.DoesNotContain("OrderPayments", configuracion, StringComparison.Ordinal);
+        Assert.DoesNotContain("CurrencyCode", configuracion, StringComparison.Ordinal);
 
         var carrito = File.ReadAllText(Ruta("Sillar.Modules.Sales/Pedidos/CarritoDeCliente.cs"));
         Assert.DoesNotContain("Orders.Add", carrito, StringComparison.Ordinal);
@@ -553,7 +558,7 @@ public sealed class CosturaMonetariaTests
             contexto,
             new CongeladorDeCliente(new Dobles.M04Dice(Dobles.Cliente(Guid.CreateVersion7()))),
             new Dobles.CatalogoDice().Con(Item, activo: true, precio: 8.50m),
-            new OrderCodeAllocator(contexto, new NodeIdentity("prueba"), TimeProvider.System),
+            new OrderCodeAllocator(contexto, TimeProvider.System),
             new Dobles.AjustesDice(),
             new MonedaEnSecuencia(base_, lecturas),
             new Dobles.RelojFijo(Ahora),

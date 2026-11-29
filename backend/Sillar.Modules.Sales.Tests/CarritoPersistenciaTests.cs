@@ -46,7 +46,7 @@ public sealed class CarritoPersistenciaTests(SalesDbFixture fixture) : IClassFix
     }
     private static CreadorDePedidos Creator(SalesDbContext db, Datos data, IAutoridadDeMoneda? currency = null)
         => new(db, new(new Dobles.M04Dice(Dobles.Cliente(data.Owner))), data.Catalog,
-            new(db, new NodeIdentity("principal"), Clock), new Dobles.AjustesDice(), currency ?? new Dobles.MonedaDice("PEN"), Clock,
+            new(db, Clock), new Dobles.AjustesDice(), currency ?? new Dobles.MonedaDice("PEN"), Clock,
             NullLogger<CreadorDePedidos>.Instance);
     private static CarritoDeCliente Cart(SalesDbContext db, Datos data, Guid? owner = null)
         => new(db, new Cliente(owner ?? data.Owner), data.Public, new Dobles.MonedaDice("PEN"), Creator(db, data));

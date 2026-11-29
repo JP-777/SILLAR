@@ -49,7 +49,7 @@ public class SalesDbContext(
     /// <summary>Historial de cambios de estado.</summary>
     public DbSet<OrderStatusChange> OrderStatusChanges => Set<OrderStatusChange>();
 
-    /// <summary>Contadores de serie, uno por nodo y año. No se replican.</summary>
+    /// <summary>Contadores locales. La serie WEB vigente es por instalación y año; conserva las filas históricas.</summary>
     public DbSet<OrderSeries> OrderSeries => Set<OrderSeries>();
 
     /// <summary>Carritos de la tienda. No se replican.</summary>
@@ -58,7 +58,7 @@ public class SalesDbContext(
     /// <summary>Contenido de los carritos. No se replica.</summary>
     public DbSet<CartItem> CartItems => Set<CartItem>();
 
-    /// <summary>El nodo de esta instalación, para componer el código visible.</summary>
+    /// <summary>El nodo de esta instalación, para sellar el origen de las filas replicadas.</summary>
     internal NodeIdentity Node => node;
 
     /// <inheritdoc />

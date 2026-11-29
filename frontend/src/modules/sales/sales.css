@@ -13,3 +13,5 @@
 .sa-shop { width: min(100% - 2 * var(--s4), 60rem); margin: var(--s6) auto; }
 .sa-shop h1 { margin-block: var(--s2); }
 .sa-shop nav { align-items: center; }
+
+.sa-preserve { white-space: pre-wrap; overflow-wrap: anywhere; }

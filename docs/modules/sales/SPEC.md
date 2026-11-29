@@ -2,9 +2,9 @@
 
 ## Mandato vigente de cierre — 26 de noviembre de 2026
 
-**Última verificación de esta revisión:** 2026-11-28 17:20 (America/Lima).
+**Última verificación de esta revisión:** 2026-11-28 22:20 -05:00 (America/Lima).
 
-**Commit contrastado:** `4dea009a663b62150e3c03703c780dffff39971e` (ciclo del personal aprobado), más carrito local descrito en bitácora y aún sin cierre público E2E.
+**Commit contrastado:** `101d2778f73d494534eebb79d347258d3549e5fb` (carrito físico acreditado), más configuración/serie anual locales descritas en bitácora y aún sin cierre público E2E.
 La fecha de creación histórica se conserva debajo.
 
 JP autorizó completar WEB y resolver la implementación en la rama de trabajo.
@@ -32,7 +32,7 @@ alinearán al mandato actual y cada diferencia se registrará en la bitácora.
 
 El mandato vigente sustituye las esperas históricas por atribución o aprobación por etapas.
 Las operaciones declaradas son `sales/read` y `sales/manage` (editor), y `sales/pay`
-(administrador). CORE conserva los permisos locales y se consulta dentro de la operación,
+(administrador), y `sales/configure` (administrador). CORE conserva los permisos locales y se consulta dentro de la operación,
 también después de esperar un bloqueo; no se acepta identidad enviada en el cuerpo HTTP.
 
 - El pago manual conserva medio Yape o efectivo, importe, moneda congelada del pedido,
@@ -70,10 +70,27 @@ precios; al leerlo consulta sus autoridades. Una huella de la selección revisad
 un cambio de precio, moneda o descripción sin volver a revisar. La identidad de confirmación se
 conserva en el pedido; vaciar carrito y crear pedido comparten transacción. Repetir devuelve el
 pedido registrado, incluso si su respuesta anterior se perdió. No hay FK de pedido hacia carrito.
-**No se acredita cierre:** compra pública completa, aviso de pago del cliente, numeración vigente,
-configuración del plazo/instrucciones, cobertura del escritor y recorrido completo siguen pendientes. Tipos frontend/E2E y fronteras
-pasan; primera suite física 760 aprobadas y una roja del inventario de escritores; tras corregirlo,
-la repetición aprobó 764/764 sin omisiones. El detalle de cada corrida vive en la bitácora.
+La configuración local `sales.checkout_settings` nace con 48 horas y admite de 1 a 720 horas
+naturales. El celular peruano de Yape y su titular se proporcionan juntos, o ambos se dejan
+vacíos; no se siembran datos del negocio. Las instrucciones son texto público opcional.
+CORE autoriza `sales/configure` dentro de consulta, edición e historial. Cada edición exige
+la versión leída y guarda en la misma transacción un hecho local con nombre congelado,
+identificador local y nodo; no hay FK hacia administradores ni dependencia del bus.
+El historial no admite UPDATE ni DELETE. El cambio no altera vencimientos ya congelados.
+
+Los pedidos nuevos usan año de Lima y correlativo anual de instalación (`2026-0147`).
+Cambiar el nombre del nodo no reinicia esa serie. La migración inicializa el ámbito vigente
+con el máximo conservado por año, incluyendo códigos históricos; no los reescribe. Se
+mantiene el reconocedor histórico para consultas y contratos candidatos. No se implementa
+coordinación entre instalaciones independientes ni federación ERP.
+
+**No se acredita cierre:** aviso de pago del cliente, cobertura del escritor monetario,
+recorrido público completo y nueva puerta siguen pendientes. Carrito en `101d277`: Ventas
+779/779 y Catálogo 59/59 sin omisiones. La nueva configuración pasó 788/788 sin omisiones tras corregir el ejecutor de dos pruebas SQL.
+Down y Up completos sin datos pasaron; retirar el trigger de historial produjo dos rojas y
+restaurarlo devolvió dos verdes. Cada artefacto y corrida se registra en la bitácora. Tipos frontend/E2E y fronteras pasan. Ninguna comprobación parcial
+sustituye el ciclo físico y la puerta canónica.
+
 
 
 - **Creación:** 26 de septiembre de 2026 — America/Lima

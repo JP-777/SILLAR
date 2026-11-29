@@ -2,9 +2,10 @@
 DO $sales_drop$
 BEGIN
     IF NOT EXISTS (SELECT 1 FROM pg_namespace WHERE nspname = 'sales') THEN RETURN; END IF;
-    DROP TABLE IF EXISTS sales.cart_items, sales.carts, sales.order_lines,
+    DROP TABLE IF EXISTS sales.checkout_settings_changes, sales.checkout_settings, sales.cart_items, sales.carts, sales.order_lines,
         sales.order_payments, sales.order_status_changes, sales.orders,
         sales.order_series, sales.__migrations RESTRICT;
+    DROP FUNCTION IF EXISTS sales.proteger_historial_configuracion() RESTRICT;
     DROP FUNCTION IF EXISTS sales.proteger_confirmacion_carrito() RESTRICT;
     DROP FUNCTION IF EXISTS sales.proteger_hechos_manuales() RESTRICT;
     DROP FUNCTION IF EXISTS sales.order_payments_source_protegido() RESTRICT;

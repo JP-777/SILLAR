@@ -71,6 +71,7 @@ public sealed class SalesModule : IModule, IModuleMigrations
         new("read", "Consultar pedidos", AdminRole.Editor),
         new("manage", "Preparar, entregar y cancelar pedidos", AdminRole.Editor),
         new("pay", "Registrar pagos manuales", AdminRole.Admin),
+        new("configure", "Configurar compra y pago manual", AdminRole.Admin),
     ];
 
     /// <summary>
@@ -102,6 +103,8 @@ public sealed class SalesModule : IModule, IModuleMigrations
             options, connectionString, SalesDbContext.Schema, SalesDbContext.MigrationsHistoryTable));
 
         services.AddScoped<OrderCodeAllocator>();
+        services.AddScoped<ConfiguracionDeCompra>();
+        services.AddScoped<IPlazoDePago>(sp => sp.GetRequiredService<ConfiguracionDeCompra>());
         services.AddScoped<CongeladorDeCliente>();
         services.AddScoped<VencimientoDePlazos>();
         services.AddScoped<CreadorDePedidos>();
@@ -137,6 +140,7 @@ public sealed class SalesModule : IModule, IModuleMigrations
     {
         endpoints.MapPedidosDelClienteEndpoints();
         endpoints.MapCarritoEndpoints();
+        endpoints.MapConfiguracionDeCompraEndpoints();
         endpoints.MapGestionDePedidosEndpoints();
     }
 }

@@ -166,6 +166,7 @@ public sealed class MonedaYAgregadosMonetariosTests
                 "20261126114656_IdempotenciaDeLiquidacionExterna",
                 "20261128045120_OperacionesManualesDePedidos",
                 "20261128144317_ConfirmacionDurableDeCarrito",
+                "20261128223201_ConfiguracionDeCompraYSerieAnual",
             ],
             contexto.Database.GetMigrations());
     }
@@ -484,7 +485,7 @@ public sealed class MonedaYAgregadosMonetariosTests
             contexto,
             new CongeladorDeCliente(new Dobles.M04Dice(Dobles.Cliente(Guid.CreateVersion7()))),
             new Dobles.CatalogoDice().Con(item, activo: true, precio: 8.50m),
-            new OrderCodeAllocator(contexto, new NodeIdentity("prueba"), TimeProvider.System),
+            new OrderCodeAllocator(contexto, TimeProvider.System),
             new Dobles.AjustesDice(),
             new Dobles.MonedaDice(moneda),
             TimeProvider.System,
