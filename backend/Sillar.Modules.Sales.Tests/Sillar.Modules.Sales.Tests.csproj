@@ -25,6 +25,9 @@
          (AddCoreEssentials + AddCoreAuthentication) en vez de simularlos. Ninguna prueba
          usa tipos internos de CORE. El módulo Sillar.Modules.Sales no gana esta referencia. -->
     <ProjectReference Include="..\Sillar.Core\Sillar.Core.csproj" />
+    <!-- Solo pruebas: compone el productor real de identidad CRM por RegisterServices.
+         Ventas de producción conserva únicamente la referencia a Contracts. -->
+    <ProjectReference Include="..\Sillar.Modules.Crm\Sillar.Modules.Crm.csproj" />
   </ItemGroup>
 
   <ItemGroup>

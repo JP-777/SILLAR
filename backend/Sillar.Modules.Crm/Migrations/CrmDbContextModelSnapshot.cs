@@ -236,6 +236,11 @@ namespace Sillar.Modules.Crm.Migrations
                         .HasColumnType("timestamptz")
                         .HasColumnName("email_verified_at");
 
+                    b.Property<string>("HomeNode")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("home_node");
+
                     b.Property<string>("PasswordHash")
                         .IsRequired()
                         .HasColumnType("text")
@@ -256,6 +261,8 @@ namespace Sillar.Modules.Crm.Migrations
 
                     b.ToTable("customer_accounts", "crm", t =>
                         {
+                            t.HasCheckConstraint("ck_customer_accounts_home_node_no_vacio", "btrim(home_node) <> ''");
+
                             t.HasCheckConstraint("ck_customer_accounts_password_hash_no_vacio", "btrim(password_hash) <> ''");
                         });
                 });

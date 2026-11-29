@@ -18,13 +18,13 @@ internal sealed class GestionDePedidos(SalesDbContext db, IModuleAuthorization a
         await new VencimientoDePlazos(db, clock).VencerLoCumplidoAsync(ct);
         var query = db.Orders.AsNoTracking().Where(p => p.IsActive);
         if (!string.IsNullOrEmpty(status)) query = query.Where(p => p.Status == status);
-        if (attention) query = query.Where(p => p.Status == OrderStatus.Expired
+        if (attention) query = query.Where(p => (p.Status == OrderStatus.Expired || p.Status == OrderStatus.PaymentToVerify)
             || ((p.Status == OrderStatus.PendingPayment || p.Status == OrderStatus.PaymentToVerify)
                 && db.OrderPayments.Any(x => x.OrderId == p.OrderId && x.CanFulfill == false)));
         return await query.OrderByDescending(p => p.CreatedAt).ThenByDescending(p => p.OrderId).Skip(Math.Max(0, offset)).Take(100)
             .Select(p => new PedidoEnPanel(p.OrderCode, p.Status, p.CustomerFullName, p.TotalAmount,
                 p.CurrencyCode, p.CreatedAt, p.PaymentDueAt, p.RowVersion,
-                p.Status == OrderStatus.Expired || ((p.Status == OrderStatus.PendingPayment || p.Status == OrderStatus.PaymentToVerify)
+                p.Status == OrderStatus.Expired || p.Status == OrderStatus.PaymentToVerify || ((p.Status == OrderStatus.PendingPayment || p.Status == OrderStatus.PaymentToVerify)
                     && db.OrderPayments.Any(x => x.OrderId == p.OrderId && x.CanFulfill == false))))
             .ToListAsync(ct);
     }
@@ -46,10 +46,10 @@ internal sealed class GestionDePedidos(SalesDbContext db, IModuleAuthorization a
         var historia = await db.OrderStatusChanges.AsNoTracking().Where(x => x.OrderId == p.OrderId)
             .OrderBy(x => x.ChangedAt).ThenBy(x => x.OrderStatusChangeId)
             .Select(x => new CambioEnPanel(x.FromStatus, x.ToStatus, x.ChangedAt, x.ChangedBy, x.Reason)).ToListAsync(ct);
-        var atencion = p.Status == OrderStatus.Expired || ((p.Status == OrderStatus.PendingPayment || p.Status == OrderStatus.PaymentToVerify)
+        var atencion = p.Status == OrderStatus.Expired || p.Status == OrderStatus.PaymentToVerify || ((p.Status == OrderStatus.PendingPayment || p.Status == OrderStatus.PaymentToVerify)
             && pagos.Any(x => x.CanFulfill == false));
         return new(new(p.OrderCode, p.Status, p.CustomerFullName, p.TotalAmount, p.CurrencyCode,
-            p.CreatedAt, p.PaymentDueAt, p.RowVersion, atencion), p.CustomerEmail, p.CustomerPhone, lineas, pagos, historia);
+            p.CreatedAt, p.PaymentDueAt, p.RowVersion, atencion), p.CustomerEmail, p.CustomerPhone, lineas, pagos, historia, await AvisosDePago.LeerAsync(db, p.OrderId, ct));
     }
 
     public async Task<ResultadoDeGestion> RegistrarPagoAsync(string code, RegistrarPagoManual input, CancellationToken ct)

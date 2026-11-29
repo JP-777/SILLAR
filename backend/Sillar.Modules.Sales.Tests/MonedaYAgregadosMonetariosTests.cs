@@ -167,6 +167,7 @@ public sealed class MonedaYAgregadosMonetariosTests
                 "20261128045120_OperacionesManualesDePedidos",
                 "20261128144317_ConfirmacionDurableDeCarrito",
                 "20261128223201_ConfiguracionDeCompraYSerieAnual",
+                "20261129195655_AvisosDePagoDelCliente",
             ],
             contexto.Database.GetMigrations());
     }

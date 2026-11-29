@@ -59,11 +59,15 @@ public class CrmDbContext(
     }
 
     /// <inheritdoc />
-    public override int SaveChanges()
+    public override int SaveChanges() => SaveChanges(true);
+
+    /// <inheritdoc />
+    public override int SaveChanges(bool acceptAllChangesOnSuccess)
     {
         ChangeTracker.StampReplicationColumns(node, clock);
         NormalizeEmails();
-        return base.SaveChanges();
+        StampAccountHomeNode();
+        return base.SaveChanges(acceptAllChangesOnSuccess);
     }
 
     /// <inheritdoc />
@@ -71,9 +75,18 @@ public class CrmDbContext(
     {
         ChangeTracker.StampReplicationColumns(node, clock);
         NormalizeEmails();
+        StampAccountHomeNode();
         return base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
     }
 
+
+    // En la operación de persistencia: ningún escritor puede olvidar la atribución.
+    private void StampAccountHomeNode()
+    {
+        foreach (var entry in ChangeTracker.Entries<CustomerAccount>())
+            if (entry.State == EntityState.Added)
+                entry.Entity.HomeNode = node.Code;
+    }
 
     /// <summary>
     /// Normaliza el correo de <see cref="Customer"/> y <see cref="ContactMessage"/>

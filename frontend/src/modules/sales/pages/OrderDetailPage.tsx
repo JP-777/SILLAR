@@ -54,6 +54,13 @@ function Detail({ data, reload }: { data: OrderDetail; reload: () => void }) {
         <Button variant="danger" type="submit" disabled={busy || !reason.trim()}>Cancelar pedido con este motivo</Button>
       </form>}
     </section>}
+    <section className="sa-panel"><h2>Avisos del cliente</h2>
+      <p>Estos avisos no acreditan pagos. Comprueba el abono antes de registrarlo.</p>
+      {data.paymentNotices.length === 0 ? <p>No hay avisos del cliente.</p> : <ul className="sa-list">{data.paymentNotices.map((notice, i) => <li key={i}>
+        <strong>{notice.reportedBy}</strong> · {date(notice.reportedAt)}{notice.wasLate && <span> · Aviso tardío</span>}
+        {notice.reference && <p>Referencia: {notice.reference}</p>}
+      </li>)}</ul>}
+    </section>
     <section className="sa-panel"><h2>Pagos registrados</h2>
       {data.payments.length === 0 ? <p>No hay pagos registrados.</p> : <ul className="sa-list">{data.payments.map((payment, i) => <li key={i}>
         <strong>{amount(payment.amount, payment.currencyCode)} · {payment.method === 'yape' ? 'Yape' : 'Efectivo'}</strong>

@@ -5,6 +5,7 @@ import { customerSales } from '../customerService';
 import { amount, date, orderStates } from '../format';
 import { useSalesResource } from '../useSalesResource';
 import { PaymentInstructions } from './PaymentInstructions';
+import { PaymentNoticeForm } from './PaymentNoticeForm';
 import { ShopShell } from './CartPage';
 
 export function CustomerOrderPage() {
@@ -25,7 +26,14 @@ export function CustomerOrderPage() {
 
         <Button variant="secondary" onClick={reload}>Actualizar estado</Button>
       </section>
-      {['pending_payment', 'payment_to_verify', 'expired'].includes(state.data.status) && <PaymentInstructions />}
+      {['pending_payment', 'payment_to_verify', 'expired'].includes(state.data.status) && <><PaymentInstructions /><PaymentNoticeForm key={code} code={code} reload={reload} /></>}
+      <section className="sa-panel"><h2>Tus avisos de pago</h2>
+        <p>Aquí se conservan tus avisos. Consulta arriba el estado actual del pedido.</p>
+        {state.data.paymentNotices.length === 0 ? <p>Todavía no has enviado avisos para este pedido.</p> : <ul className="sa-list">{state.data.paymentNotices.map((notice, i) => <li key={i}>
+          <strong>Aviso recibido</strong> · {date(notice.reportedAt)}{notice.wasLate && <span> · Después del plazo</span>}
+          {notice.reference && <p>Referencia: {notice.reference}</p>}
+        </li>)}</ul>}
+      </section>
       <ul className="sa-list">{state.data.lines.map((line, i) => <li className="sa-panel" key={i}>
         <strong>{line.productName}</strong>{line.variantValue && <p>{line.variantValue}</p>}
         <p>{line.quantity} {line.saleUnit ?? 'unidades'} × {amount(line.unitPrice, state.data.currencyCode)} = {amount(line.subtotal, state.data.currencyCode)}</p>

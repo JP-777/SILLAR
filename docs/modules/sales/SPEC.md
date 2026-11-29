@@ -2,9 +2,9 @@
 
 ## Mandato vigente de cierre — 26 de noviembre de 2026
 
-**Última verificación de esta revisión:** 2026-11-29 07:59 -05:00 (America/Lima).
+**Última verificación de esta revisión:** 2026-11-29 15:02 -05:00 (America/Lima).
 
-**Commit contrastado:** `595914b740c9b96d24691435cdd39ce71635d474` (configuración y serie anual integradas), más corrección local de autoridad transaccional; aún sin cierre público E2E.
+**Commit contrastado:** `f10c14a54e3d5d79e1dfb01651d0e506ac0cc3d7` (ciclo público aprobado), más cambios locales de avisos de pago aún en verificación.
 La fecha de creación histórica se conserva debajo.
 
 JP autorizó completar WEB y resolver la implementación en la rama de trabajo.
@@ -84,14 +84,41 @@ con el máximo conservado por año, incluyendo códigos históricos; no los rees
 mantiene el reconocedor histórico para consultas y contratos candidatos. No se implementa
 coordinación entre instalaciones independientes ni federación ERP.
 
-**No se acredita cierre:** aviso de pago del cliente, cobertura del escritor monetario,
-recorrido público completo y nueva puerta siguen pendientes. Carrito en `101d277`: Ventas
-779/779 y Catálogo 59/59 sin omisiones. La nueva configuración pasó 788/788 sin omisiones tras corregir el ejecutor de dos pruebas SQL.
-Down y Up completos sin datos pasaron; retirar el trigger de historial produjo dos rojas y
-restaurarlo devolvió dos verdes. Cada artefacto y corrida se registra en la bitácora. Tipos frontend/E2E y fronteras pasan. Ninguna comprobación parcial
-sustituye el ciclo físico y la puerta canónica. La autoridad de cobro y gestión pasó 20 pruebas focalizadas con conexión única, rollback ajeno y revocación concurrente; la retirada deliberada de la segunda lectura produjo una roja y la restauración exacta devolvió una verde. El cambio completo pasó Ventas 792/792 y CORE 488/488, sin omisiones; falta la repetición del navegador y la nueva puerta.
+### Aviso de pago del cliente
 
+`order_payment_notices` es evidencia replicada, separada de los cobros. Conserva
+referencia opcional de hasta 200 caracteres, fecha, condición tardía y fotografía
+humana: nombre, identificador local de la cuenta y nodo de pertenencia. No lleva
+importe ni cambia lo cobrado. No tiene FK hacia cuentas locales. El historial
+puede enlazar un aviso del mismo pedido mediante FK compuesta; la transición
+automática conserva los tres campos de personal nulos.
 
+La operación exige sesión vigente y correo verificado, comprueba al propietario
+en la consulta bloqueante y relee CRM dentro de esa transacción. El pedido ajeno
+se trata como inexistente. El intento UUID es único por pedido; repetirlo con la
+misma referencia normalizada devuelve el aviso anterior, aun tras la atención.
+Cambiar la referencia conservando el intento se rechaza. Hay hasta 20 avisos por
+pedido; se pide coordinar con la tienda al superar el límite, sin bloquear el cobro.
+
+Pendiente de pago pasa a Pago por verificar si el aviso llega dentro del plazo;
+si llega tarde pasa a Vencido. Un vencido permanece vencido. Pago por verificar
+conserva su política previa de revisión humana sin vencimiento automático. Los
+pedidos en preparación o cerrados no reciben avisos nuevos. La bandeja de atención
+incluye Pago por verificar y Vencido. La interfaz conserva el mismo intento y su
+contenido ante una respuesta desconocida. Un aviso no garantiza existencias.
+
+Aviso y transición se guardan juntos. SQL impide reescribir/borrar la evidencia o
+su vínculo con el historial; Down se niega si hay avisos. La baja física deliberada
+retira los objetos conocidos con RESTRICT. La migración se genera desde EF, sin
+referencias a cuentas locales ni dependencia del bus.
+
+**Estado de comprobación:** `f10c14a` pasó el ciclo público M03 1/1, cero omitidas,
+sobre árbol limpio. Carrito `101d277`: Ventas 779/779 y Catálogo 59/59. Configuración:
+788/788 con negativas del historial y Down/Up vacíos. Autoridad transaccional:
+Ventas 792/792 y CORE 488/488; la retirada de la segunda lectura produjo una roja
+y la restauración exacta una verde. La ampliación de avisos está todavía en pruebas;
+no hereda esos resultados. Cobertura monetaria M10 y puerta canónica siguen pendientes.
+No se acredita cierre del producto ni 6/6. El texto siguiente es el contrato histórico.
 
 - **Creación:** 26 de septiembre de 2026 — America/Lima
 - **Última verificación:** 26 de septiembre de 2026 — America/Lima

@@ -27,6 +27,9 @@ public class OrderStatusChange : IReplicatedEntity
     /// <summary>El pedido que cambió. FK interna del schema.</summary>
     public Guid OrderId { get; set; }
 
+    /// <summary>Evidencia humana del cliente que provoca la transición automática, si existe.</summary>
+    public Guid? PaymentNoticeId { get; set; }
+
     /// <summary>
     /// Estado anterior, o nulo en el primer asiento — cuando el pedido nace.
     /// </summary>

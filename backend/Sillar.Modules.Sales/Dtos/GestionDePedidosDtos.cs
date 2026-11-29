@@ -13,5 +13,5 @@ public sealed record CambioEnPanel(string? FromStatus, string ToStatus, DateTime
     string? ChangedBy, string? Reason);
 public sealed record DetalleEnPanel(PedidoEnPanel Order, string CustomerEmail, string? CustomerPhone,
     IReadOnlyList<LineaDePedidoPropio> Lines, IReadOnlyList<PagoEnPanel> Payments,
-    IReadOnlyList<CambioEnPanel> History);
+    IReadOnlyList<CambioEnPanel> History, IReadOnlyList<AvisoDePago>? PaymentNotices = null);
 public sealed record ResultadoDeGestion(bool Success, string? Error = null, bool Replayed = false);

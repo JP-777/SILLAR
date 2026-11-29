@@ -418,6 +418,11 @@ public sealed class CosturaMonetariaTests
 
         // Y Ventas no tiene una cadena propia que la saque de esa base: con otra clave
         // presente en la configuración, sigue usando «Default».
+        var avisos = File.ReadAllText(Ruta("Sillar.Modules.Sales/Pedidos/AvisosDePago.cs"));
+        Assert.DoesNotContain("Orders.Add", avisos, StringComparison.Ordinal);
+        Assert.DoesNotContain("OrderPayments", avisos, StringComparison.Ordinal);
+        Assert.DoesNotContain("CurrencyCode", avisos, StringComparison.Ordinal);
+
         var configuracion = new ConfigurationBuilder()
             .AddInMemoryCollection(new Dictionary<string, string?>
             {
@@ -468,6 +473,7 @@ public sealed class CosturaMonetariaTests
             [
                 "Sillar.Modules.Sales/Commercial/CommercialReadOnlyEvaluation.cs", // solo lo nombra para decir que no lo usa
                 "Sillar.Modules.Sales/Data/SalesDbContext.cs",                     // la sobrecarga con la guarda de origen
+                "Sillar.Modules.Sales/Pedidos/AvisosDePago.cs", // aviso sin cobro ni importe; solo estado e historia
                 "Sillar.Modules.Sales/Pedidos/CarritoDeCliente.cs", // solo guarda selección; delega la compra en el creador
                 "Sillar.Modules.Sales/Pedidos/ConfiguracionDeCompra.cs", // configura plazo e instrucciones; no crea documentos monetarios
                 "Sillar.Modules.Sales/Pedidos/CreadorDePedidos.cs",

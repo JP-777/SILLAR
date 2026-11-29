@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
 using Sillar.Shared.Configuration;
+using Sillar.Shared.Data;
 using Sillar.Shared.Replication;
 
 namespace Sillar.Modules.Crm.Data;
@@ -34,6 +35,8 @@ public sealed class CrmDbContextFactory : IDesignTimeDbContextFactory<CrmDbConte
                     ? "No se encontró ningún archivo .env: copia .env.example como .env en la raíz."
                     : $"Se leyó '{envFile}', pero no define esa clave."));
         }
+
+        connectionString = NodoConfiguradoParaMigrar.ConNodo(connectionString, NodoConfiguradoParaMigrar.DelEntorno());
 
         var options = new DbContextOptionsBuilder<CrmDbContext>()
             .UseNpgsql(connectionString, npgsql => npgsql.MigrationsHistoryTable(

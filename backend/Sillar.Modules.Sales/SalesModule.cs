@@ -110,6 +110,7 @@ public sealed class SalesModule : IModule, IModuleMigrations
         services.AddScoped<CreadorDePedidos>();
         services.AddScoped<CarritoDeCliente>();
         services.AddScoped<GestionDePedidos>();
+        services.AddScoped<AvisosDePago>();
         services.AddHostedService<VencimientoEnSegundoPlano>();
         services.AddScoped<IOrderValueAggregateReader, LectorDeValorDePedidos>();
         services.AddScoped<IOrderPaymentAggregateReader, LectorAgregadoDePagos>();

@@ -13,13 +13,12 @@ namespace Sillar.Modules.Sales.Endpoints;
 /// <summary>Los pedidos del cliente autenticado.</summary>
 /// <remarks>
 /// <para>
-/// <b>Solo lectura, y solo de lo congelado en <c>sales</c>.</b> Ninguna de las dos
-/// rutas consulta el catálogo ni CRM: el nombre del producto, su variante y su precio
-/// se copiaron al comprar, así que el pedido se lee igual aunque M01 cambie o se
-/// desinstale.
+/// <b>Las consultas devuelven lo congelado en <c>sales</c>.</b> El nombre del producto,
+/// su variante y su precio se copiaron al comprar. El aviso de pago sí escribe y
+/// vuelve a acreditar la cuenta activa de CRM dentro de su operación.
 /// </para>
 /// <para>
-/// <b>Sesión de cliente obligatoria en las dos.</b> Comprar exige cuenta, y por eso la
+/// <b>Sesión de cliente obligatoria.</b> Comprar exige cuenta, y por eso la
 /// dependencia sobre M04 es dura; consultar lo propio exige la misma cuenta.
 /// </para>
 /// </remarks>
@@ -39,9 +38,8 @@ public static class PedidosDelClienteEndpoints
             .WithTags(Tag)
             .RequireAuthorization(CustomerAuthorization.PolicyName);
 
-        // La creación va en su propio grupo porque es la única que escribe, y por
-        // tanto la única que necesita CSRF: toda petición que modifique datos lo
-        // exige.
+        // La creación y el aviso exigen CSRF. Las consultas propias no escriben
+        // por petición del cliente; el aviso incorpora el filtro en su ruta.
         var creacion = endpoints.MapGroup("/api/sales/orders")
             .WithTags(Tag)
             .RequireAuthorization(CustomerAuthorization.PolicyName)
@@ -81,6 +79,16 @@ public static class PedidosDelClienteEndpoints
                 "de pedido válidos.")
             .Produces<PedidoPropioDetalle>(StatusCodes.Status200OK)
             .ProducesProblem(StatusCodes.Status404NotFound);
+
+        propios.MapPost("/{orderCode}/payment-notices", async (string orderCode, InformarPago input,
+            AvisosDePago service, CancellationToken ct) =>
+        {
+            var result = await service.InformarAsync(orderCode, input, ct);
+            return result.Success ? Results.Ok(result) : Results.Problem(statusCode: result.StatusCode,
+                title: "No se pudo registrar el aviso", detail: result.Error);
+        }).AddEndpointFilter<CustomerCsrfEndpointFilter>()
+            .WithName("SalesMyOrderPaymentNotice")
+            .WithSummary("Informa un pago para que el personal lo verifique; no acredita un cobro.");
 
         return endpoints;
     }
@@ -287,6 +295,7 @@ public static class PedidosDelClienteEndpoints
             pedido.CreatedAt,
             pedido.PaymentDueAt,
             lineas,
-            pedido.CurrencyCode));
+            pedido.CurrencyCode,
+            await AvisosDePago.LeerAsync(database, pedido.OrderId, cancellationToken)));
     }
 }

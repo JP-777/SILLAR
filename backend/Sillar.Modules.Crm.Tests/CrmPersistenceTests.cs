@@ -1,5 +1,7 @@
 using System.Text;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Migrations;
 using Npgsql;
 using Sillar.Modules.Crm.Data;
 using Sillar.Modules.Crm.Domain;
@@ -26,6 +28,40 @@ public sealed class CrmPersistenceTests(CrmDbFixture fixture) : IClassFixture<Cr
         var conn = new NpgsqlConnection(fixture.ConnectionString);
         await conn.OpenAsync();
         return conn;
+    }
+
+    // Estas pruebas retiran CRM de forma deliberada. El rollback debe devolver también
+    // las FK de los demás módulos: aplicar solo las migraciones CRM no las reconstruye.
+    private static async Task<NpgsqlTransaction> AislarRetiradaAsync(NpgsqlConnection connection)
+    {
+        var transaction = await connection.BeginTransactionAsync(TestContext.Current.CancellationToken);
+        try
+        {
+            await using var command = connection.CreateCommand();
+            command.CommandText = """
+                CREATE SCHEMA prueba_aislamiento_crm;
+                CREATE TABLE prueba_aislamiento_crm.dependiente (
+                    customer_id uuid CONSTRAINT fk_prueba_aislamiento_crm REFERENCES crm.customers(customer_id)
+                );
+                """;
+            await command.ExecuteNonQueryAsync(TestContext.Current.CancellationToken);
+            await transaction.SaveAsync("antes_de_retirar_crm", TestContext.Current.CancellationToken);
+            return transaction;
+        }
+        catch { await transaction.DisposeAsync(); throw; }
+    }
+
+    private static async Task RestaurarYComprobarAsync(NpgsqlConnection connection, NpgsqlTransaction transaction)
+    {
+        await transaction.RollbackAsync("antes_de_retirar_crm", TestContext.Current.CancellationToken);
+        await using var command = connection.CreateCommand();
+        command.CommandText = """
+            SELECT count(*) FROM pg_constraint WHERE conname='fk_prueba_aislamiento_crm'
+            AND conrelid='prueba_aislamiento_crm.dependiente'::regclass
+            AND confrelid='crm.customers'::regclass AND contype='f';
+            """;
+        Assert.Equal(1L, await command.ExecuteScalarAsync(TestContext.Current.CancellationToken));
+        // Dispose revierte también el objeto de prueba, creado antes del savepoint.
     }
 
     private static Customer NewCustomer(string fullName = "Cliente Prueba", string email = "cliente@ejemplo.pe")
@@ -333,6 +369,7 @@ public sealed class CrmPersistenceTests(CrmDbFixture fixture) : IClassFixture<Cr
     public async Task Test12_eliminar_schema_crm_no_toca_core_ni_catalog()
     {
         await using var conn = await OpenConnectionAsync();
+        await using var transaction = await AislarRetiradaAsync(conn);
         await using var beforeCmd = conn.CreateCommand();
         beforeCmd.CommandText = """
             SELECT
@@ -403,8 +440,8 @@ public sealed class CrmPersistenceTests(CrmDbFixture fixture) : IClassFixture<Cr
         var extCount = (long)(await extCmd.ExecuteScalarAsync())!;
         Assert.Equal(2, extCount);
 
-        // Restaurar para las siguientes pruebas.
-        await fixture.EnsureMigratedAsync();
+        // Restaurar el esquema original y las relaciones de todos los módulos.
+        await RestaurarYComprobarAsync(conn, transaction);
     }
 
     // ================================================================
@@ -414,11 +451,18 @@ public sealed class CrmPersistenceTests(CrmDbFixture fixture) : IClassFixture<Cr
     public async Task Test13_reinstalar_crminitial_sobre_schema_limpio_funciona()
     {
         await using var conn = await OpenConnectionAsync();
+        await using var transaction = await AislarRetiradaAsync(conn);
         await using var dropCmd = conn.CreateCommand();
         dropCmd.CommandText = "DROP SCHEMA IF EXISTS crm CASCADE;";
         await dropCmd.ExecuteNonQueryAsync();
 
-        await fixture.EnsureMigratedAsync();
+        // Ejecutar el SQL real de todas las migraciones, sin abrir otra conexión ni
+        // confirmar la retirada. No se precrea CRM: la migración debe hacerlo.
+        await using var context = NewDb();
+        await using var migrate = conn.CreateCommand();
+        migrate.CommandText = context.GetService<IMigrator>().GenerateScript(
+            "0", null, MigrationsSqlGenerationOptions.NoTransactions);
+        await migrate.ExecuteNonQueryAsync(TestContext.Current.CancellationToken);
 
         // Las seis tablas de M04 existen.
         await using var verifyCmd = conn.CreateCommand();
@@ -445,6 +489,7 @@ public sealed class CrmPersistenceTests(CrmDbFixture fixture) : IClassFixture<Cr
         extCmd.CommandText = "SELECT count(*) FROM pg_extension WHERE extname = 'unaccent';";
         var extExists = (long)(await extCmd.ExecuteScalarAsync())!;
         Assert.Equal(1, extExists);
+        await RestaurarYComprobarAsync(conn, transaction);
     }
 
     // ================================================================

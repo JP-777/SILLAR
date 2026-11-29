@@ -29,12 +29,13 @@ public sealed record LineaDePedidoPropio(
 /// que el cliente ve es <c>OrderCode</c>, y ni <c>order_id</c> ni <c>customer_id</c>
 /// ni <c>item_id</c> salen por aquí.
 /// </remarks>
-/// <param name="OrderCode">El código que se dicta, con la forma <c>P-2026-0147</c>.</param>
+/// <param name="OrderCode">El código que se dicta, con la forma <c>2026-0147</c>.</param>
 /// <param name="Status">Uno de los siete. <b>Valor, no frase</b>: la traducción la pone quien pinta.</param>
 /// <param name="TotalAmount">Lo que costó, congelado.</param>
 /// <param name="PlacedAt">Cuándo se hizo.</param>
 /// <param name="PaymentDueAt">Cuándo vence el plazo para pagar. <b>No es una reserva.</b></param>
 /// <param name="Lines">Las líneas, congeladas.</param>
+/// <param name="PaymentNotices">Avisos del cliente; no acreditan cobro.</param>
 /// <param name="CurrencyCode">Moneda congelada; nula significa desconocida en históricos.</param>
 public sealed record PedidoPropioDetalle(
     string OrderCode,
@@ -43,4 +44,5 @@ public sealed record PedidoPropioDetalle(
     DateTimeOffset PlacedAt,
     DateTimeOffset PaymentDueAt,
     IReadOnlyList<LineaDePedidoPropio> Lines,
-    string? CurrencyCode = null);
+    string? CurrencyCode = null,
+    IReadOnlyList<AvisoDePago>? PaymentNotices = null);

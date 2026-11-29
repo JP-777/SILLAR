@@ -1,12 +1,12 @@
 # Bitácora de SILLAR
 
 **Fecha de creación:** 14 de agosto de 2026, 23:25:09 -05:00 (America/Lima).
-**Última verificación de esta continuación:** 2026-11-29 08:15 -05:00 (America/Lima).
+**Última verificación de esta continuación:** 2026-11-29 17:45 -05:00 (America/Lima).
 **Commit verificado:** `8a3481f402460bb32c887b3d203cb2100ee8fc36` (octava corrida).
 
 ## Continuación: cierre único de SILLAR WEB — 26 de noviembre de 2026
 
-**Estado actual: EN TRABAJO, sin 6/6.** Las dos primeras corridas pasaron 1–4
+**Estado actual: EN TRABAJO. Desde el 29/11 se prioriza el MVP funcional y visible por instrucción de JP; certificación completa aplazada. Sin 6/6.** Las dos primeras corridas pasaron 1–4
 y fallaron en 5. La tercera pasó 1–3 y falló por conexión en 4. La cuarta pasó 1–4 y falló en 5 por una expectativa de migraciones desactualizada. La quinta pasó 1–5 y ejecutó E2E, que falló y fue interrumpida; no hay 6/6. La sexta se detuvo en etapa 1 por F4 y la séptima por tipos del formulario; ambos errores se corrigieron después. La octava pasó 1–5 y terminó E2E con 198 aprobadas y una fallida, sin omitidas. Los cierres
 históricos que siguen más abajo corresponden a sus árboles y fechas; no se
 transfieren al conjunto pendiente de integrar. No se afirma 6/6 ni se sustituye
@@ -18,6 +18,49 @@ aplazado y excluido del árbol integrado: Yape manual en M03 cubre v1. No fusion
 ni rebasar `main`. Se permiten commits y empujes de la rama de trabajo. El encargo
 del 26/11 sustituye las antiguas restricciones de aprobación por etapas de
 `CLAUDE.md`; las decisiones reversibles se toman y se registran.
+
+### 2026-11-29 18:12 -05:00 · JP cambia la prioridad: terminar el MVP funcional y visible
+
+- **Mandato nuevo, prevalente:** JP pide terminar SILLAR WEB a nivel funcional y visible; pospone validaciones y certificaciones y pide retirar lo que prolongue ese objetivo. Se mantiene un único ejecutor. El entregable pasa a ser un MVP tangible; la puerta 6/6 deja de bloquear esta entrega. No se afirmará una certificación que no se haya ejecutado.
+- **Decisión de trabajo:** completar pantallas, persistencia y recorridos principales; solo compilación y comprobaciones de funcionamiento necesarias. Se aparcan la batería completa, nuevas mutaciones deliberadas, acreditaciones exhaustivas y clasificación de todas las ramas rescatadas. M11 sigue aplazado, ERP fuera, rama de trabajo sin fusionar a main. La bitácora sigue registrando decisiones y límites.
+- **Último resultado ya terminado:** `avisos-regresion-01`: CORE 488/488 y CRM 132/132; Ventas 811 aprobadas y 1 fallida de 812, cero omitidas. La única fallida esperaba la lista antigua de migraciones; se añade `20261129195655_AvisosDePagoDelCliente` a esa expectativa. No se repite la suite completa por el nuevo mandato. La negativa de transacción de otra instalación pasó dentro de esa corrida. `crm-cascada-02`: 2/2, FK Ventas → CRM conservada (1 antes y después), salida 0. Bases propias retiradas.
+- **Prioridad funcional:** conectar Asistente a tienda/panel usando persistencia existente y permisos de CORE; construir Campaña Escolar como recepción de listas de texto y atención por personal, con vínculo opcional a productos concretos. Las listas genéricas no se fingirán productos ni se cobrarán automáticamente. Completar después los huecos visibles restantes y dejar una instancia ejecutable.
+- **Estado:** avisos de pago construidos; ciclo ampliado todavía no ejecutado. Asistente aún no montado, Campaña Escolar aún por construir. Sin 6/6. La revisión automática por cuota volvió a detener una lectura; JP restableció y cambió el alcance en este momento.
+
+### 2026-11-29 17:45 -05:00 · avisos de pago: negativas demostradas y contaminación del arnés CRM reproducida
+
+- **Artefacto:** `f10c14a54e3d5d79e1dfb01651d0e506ac0cc3d7` más cambios locales. No hay nueva corrida canónica: siguen acreditadas 1–5 de la octava y 198/199 en su etapa 6, sin omitidas; no hay 6/6.
+- **Observado:** `avisos-fisicas-01`, 79/79, cero omitidas, salida 0, con Down/Up vacío. `avisos-integracion-01`, 2/2, cero omitidas, salida 0: escritor real CRM, pool de una conexión, concurrencia/reintento, rollback ajeno y sesión revocada durante bloqueo. Se añadió después negativa de transacción de otra instalación; todavía no está acreditada. Tipos frontend y E2E aprobados; barreras de fronteras 34/34 e higiene 18/18.
+- **Controles negativos:** `avisos-mutacion-01`, salida 0 del arnés: sin triggers de aviso/historial, 0/4; restaurados, 4/4. Sin guarda de nodo CRM, 1/2 (el CHECK de blanco sigue actuando); restaurada, 2/2. Sin segunda lectura de sesión tras bloqueo, 0/1; restaurada, 1/1. Todos sin omitidas. La FK aún rechazaba borrar un aviso enlazado con 23503: ese rechazo no se confundió con el trigger 23514 que se estaba probando. Fuente `AvisosDePago.cs` restaurada y SHA-256 coincidente `694f214017fa0afad75f9674c7d60cbabab9137c381fb2b844ff69eba820a03a`; API recompilada sin errores ni advertencias.
+- **Dependencia:** `Sillar.Modules.Sales.Tests.csproj` referencia ahora el proyecto CRM para verificar su productor real. Es código propio, sin paquete externo ni nueva licencia de tercero; ensamblado observado 390144 bytes, solo referencia de pruebas, sin aumentar el despliegue (CRM ya se incluía). El árbol no declara LICENSE raíz; no se inventa una licencia. Se mantiene la frontera de producción Ventas → CRM.Contracts.
+- **Hallazgo reproducido:** `crm-cascada-01` instaló CORE/Catálogo/CRM/Ventas en base propia. Test13 CRM aprobó 1/1, pero las FK Ventas → CRM pasaron de 1 a 0; el observador terminó en rojo (salida 1) y retiró su base. `DROP SCHEMA crm CASCADE` seguido de migrar solo CRM no recompone las relaciones externas. Test12 usa el mismo patrón. La puerta comparte la base de etapa 5: sus verdes anteriores no acreditan la conservación de estas FK durante la suite.
+- **Corrección en verificación:** `CrmPersistenceTests.cs` encierra ambas retiradas en una transacción con savepoint, crea una FK testigo real y exige restaurarla. Test13 ejecuta el SQL generado por las migraciones reales dentro de la misma transacción; no se precrea el esquema. El rollback devuelve todos los objetos originales y el Dispose elimina el testigo. Se descarta reinstalar solo CRM como limpieza y no se relajan guardas del producto.
+- **Obstáculo:** revisión automática por cuota interrumpió el intento anterior de crear el observador de cascada; no se ejecutó entonces. JP restableció y pidió continuar; se creó y ejecutó en esta continuación. **Error propio menor:** intenté leer un nombre supuesto `LectoresMonetariosTests.cs` inexistente; no inferí ausencia de cobertura y localicé después `MonedaYAgregadosMonetariosTests.cs` con el inventario real.
+- **Pendiente:** observar la corrección de cascada, regresiones completas CRM/Ventas y utilidad compartida CORE, nueva prueba de otra base, ciclo de navegador de avisos, cierres restantes y puerta completa. `main` intacto.
+
+### 2026-11-29 15:02 -05:00 · CRM verde y aviso de Ventas integrado para verificación
+
+- **Artefacto:** `f10c14a` más cambios locales. `crm-atribucion-02`: **132/132**, cero omitidas, salida 0, 1 minuto 2 segundos; base propia eliminada. Compilación API previa: cero errores y advertencias. Migración sobre cuentas anteriores exige nodo explícito, conserva fechas y rechaza Down con cuentas. Tipos frontend `avisos-tipos-01`: salida 0.
+- **Cambios:** nuevo contrato y productor de atribución CRM; utilidad de nodo movida a Shared.Data manteniendo fachada CORE; migraciones EF `20261129195032_NodoDeCuentaDeCliente` y `20261129195655_AvisosDePagoDelCliente`; evidencia replicada de aviso, FK compuesta al historial, rutas propias, bandeja de atención y formularios públicos/administrativos. SQL y baja modular incluyen sus guardas. Ninguna dependencia nueva.
+- **Observado visualmente:** captura móvil preservada de `m03-ciclo-04`: código `2026-0001`, importe PEN, plazo configurado y texto explícito sin reserva. Esa imagen pertenece a `f10c14a`, antes del formulario de aviso; no acredita el formulario nuevo.
+- **Documentación corregida:** SPEC CRM seguía encabezada «Borrador, listo para construir» y 1.0.0 pese al código 1.2.0. Se declara ahora 1.3.0 con su ampliación y se distingue el cierre histórico del pendiente actual. La creación documental se contrasta con el commit de incorporación. SPEC Ventas incorpora aviso, limitaciones y evidencia por artefacto, sin transferir resultados.
+- **En ejecución:** pruebas físicas focalizadas de Ventas, Down/Up vacío y regresiones. Pendientes todavía controles negativos deliberados, sesión real con bloqueo en avisos, ciclo de navegador ampliado, restantes módulos y puerta completa.
+
+### 2026-11-29 14:56 -05:00 · nueva persistencia CRM: primer resultado físico y corrección del arnés
+
+- **Artefacto:** `f10c14a` más cambios locales de atribución. `crm-atribucion-01`: **129 aprobadas/3 fallidas de 132**, cero omitidas, 56 segundos, salida 1; base propia eliminada. Migración `20261129195032_NodoDeCuentaDeCliente` aplicada sobre base vacía; negativa sin nodo y preservación de fechas alcanzadas dentro de su prueba.
+- **Errores propios:** el fixture construía `HttpContextAccessor` en un helper asíncrono; su valor AsyncLocal no volvía al contexto del llamador, por lo que dos lecturas recibían sesión nula. Se usa un accesor de contexto explícito en las pruebas. La tercera negativa esperaba PostgresException directamente, pero EF envuelve SQLSTATE 55000 en InvalidOperationException; se comprueba ahora la excepción raíz exacta y su estado. No se afloja ninguna guarda del producto.
+- **Implementado, todavía sin acreditar:** contrato CRM de lectura en la transacción del llamador, comprobación de sesión revocada/caducada y ficha activa; modelo de avisos separado del pago, autoría y referencia del historial en Ventas. El nuevo aviso relee después del bloqueo, acepta el mismo reintento incluso si el personal ya atendió el pedido, y rechaza otro contenido para esa identidad. Hasta 20 avisos por pedido: superado ese límite, se pide coordinar con la tienda. Los avisos tardíos no rescatan un vencido; los estados ya en verificación conservan su política previa.
+- **Siguiente:** repetir CRM, generar y completar migración de avisos, probar su atomicidad y negativas, y acreditar interfaz. Sin nuevas dependencias ni nueva puerta canónica.
+
+### 2026-11-29 14:46 -05:00 · ciclo público de M03 aprobado; atribución de avisos en construcción
+
+- **Artefacto observado:** `f10c14a54e3d5d79e1dfb01651d0e506ac0cc3d7`, árbol limpio durante `m03-ciclo-04`, respaldado en la rama remota. Resultado **1/1**, cero omitidas, salida 0, 11 minutos completos; el recorrido duró 1,8 minutos y el stack propio quedó retirado. Comprueba configuración, compra pública, reintento, aislamiento entre clientes, pago vencido, permisos y reinstalación (`e2e/tests/zz-z-m03-ciclo.spec.ts:140`). No es una nueva puerta canónica; sigue sin 6/6.
+- **Decisión siguiente:** el aviso «informé que pagué» será evidencia separada del pago acreditado. Su autoría congelará nombre, identificador local de cuenta y nodo de pertenencia; no se inventará una identidad administrativa ni habrá FK desde evidencia replicada a cuenta local. El aviso no registra importes cobrados ni promete existencias.
+- **Leído:** CRM no conserva todavía el nodo de pertenencia de la cuenta; el origen de la ficha replicada no lo sustituye. Se aplica el patrón existente de CORE: cuentas nuevas capturan el nodo al nacer; cuentas anteriores solo se completan con el nodo explícitamente configurado en la conexión de migración. Si falta y hay cuentas, la migración aborta sin cambios. Se comparte la utilidad en Shared.Data y se conserva la fachada de CORE para compatibilidad, sin referencia CRM → implementación CORE ni dependencia nueva.
+- **Descartado:** atribuir al cliente el nodo de origen de su ficha, usar identificador cero, atribuirlo a «Sistema», o contabilizar su aviso como cobro. La transición automática tendrá los tres campos de personal nulos y referencia a la evidencia humana del cliente.
+- **Entorno:** la revisión automática rechazó la última escritura de borradores por cuota; no se ejecutó. JP restableció y pidió continuar. Se recuperó el resultado del ciclo desde su registro, sin deducirlo del tiempo transcurrido.
+- **Sin comprobar:** nueva persistencia/aviso todavía por implementar, cierres de los restantes módulos y puerta completa. `main` intacto.
 
 ### 2026-11-29 08:15 -05:00 · CORE y Ventas completos; repetición pública siguiente
 

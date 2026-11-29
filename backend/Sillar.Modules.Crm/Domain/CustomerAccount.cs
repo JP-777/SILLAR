@@ -16,10 +16,13 @@ public class CustomerAccount
     /// <summary>Identificador generado por la base de datos.</summary>
     public int CustomerAccountId { get; set; }
 
+    /// <summary>Nodo donde nació esta cuenta local. Inmutable; no es el origen de su ficha.</summary>
+    public string HomeNode { get; set; } = string.Empty;
+
     /// <summary>Ficha del cliente. Única: una ficha tiene 0..1 cuenta.</summary>
     public required Guid CustomerId { get; set; }
 
-    /// <summary>Hash de la contraseña. No es BCrypt todavía: solo persistencia.</summary>
+    /// <summary>Hash BCrypt de la contraseña; nunca se expone en los contratos públicos.</summary>
     public required string PasswordHash { get; set; }
 
     /// <summary>

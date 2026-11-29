@@ -1,5 +1,4 @@
 using Microsoft.Extensions.Configuration;
-using Npgsql;
 using Sillar.Shared.Replication;
 
 namespace Sillar.Core.Data;
@@ -38,37 +37,14 @@ public static class NodoParaMigrar
     /// <summary>La misma clave de configuración, escrita como variable de entorno.</summary>
     public static readonly string VariableDeEntorno = NodeIdentity.SettingKey.Replace(":", "__", StringComparison.Ordinal);
 
-    /// <summary>El nodo configurado, o <c>null</c> si no hay ninguno. Sin valor por defecto.</summary>
+    /// <summary>Nodo explícito; la implementación compartida sirve también a CRM.</summary>
     public static string? Configurado(IConfiguration configuration)
-        => Limpio(configuration[NodeIdentity.SettingKey]);
+        => Sillar.Shared.Data.NodoConfiguradoParaMigrar.Configurado(configuration);
 
-    /// <summary>El nodo configurado en el entorno del proceso, o <c>null</c>.</summary>
-    /// <remarks>Para la fábrica de diseño, que no tiene <c>IConfiguration</c>.</remarks>
-    public static string? DelEntorno()
-        => Limpio(Environment.GetEnvironmentVariable(VariableDeEntorno));
+    /// <summary>Nodo explícito del entorno, sin valor por defecto.</summary>
+    public static string? DelEntorno() => Sillar.Shared.Data.NodoConfiguradoParaMigrar.DelEntorno();
 
-    /// <summary>
-    /// La cadena con el nodo como parámetro de sesión. Sin nodo, la cadena tal cual.
-    /// </summary>
-    /// <remarks>
-    /// Conserva lo que ya hubiera en <c>Options</c>. El valor se escapa como pide
-    /// PostgreSQL para las opciones de arranque: barra invertida y espacio.
-    /// </remarks>
+    /// <summary>Conserva opciones y escapa el nodo para PostgreSQL.</summary>
     public static string ConNodo(string connectionString, string? nodo)
-    {
-        if (nodo is null)
-        {
-            return connectionString;
-        }
-
-        var builder = new NpgsqlConnectionStringBuilder(connectionString);
-        var escapado = nodo.Replace(@"\", @"\\", StringComparison.Ordinal).Replace(" ", @"\ ", StringComparison.Ordinal);
-        var opcion = $"-c {Parametro}={escapado}";
-
-        builder.Options = string.IsNullOrWhiteSpace(builder.Options) ? opcion : $"{builder.Options} {opcion}";
-        return builder.ConnectionString;
-    }
-
-    private static string? Limpio(string? valor)
-        => string.IsNullOrWhiteSpace(valor) ? null : valor.Trim();
+        => Sillar.Shared.Data.NodoConfiguradoParaMigrar.ConNodo(connectionString, nodo);
 }

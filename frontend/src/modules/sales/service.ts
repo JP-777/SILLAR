@@ -1,3 +1,4 @@
+import type { PaymentNotice } from './customerService';
 import { http } from '../../shared/http/client';
 
 export interface OrderSummary {
@@ -12,6 +13,7 @@ export interface OrderDetail {
   order: OrderSummary; customerEmail: string; customerPhone: string | null;
   lines: { productName: string; variantValue: string | null; saleUnit: string | null; quantity: number; unitPrice: number; subtotal: number }[];
   payments: Payment[];
+  paymentNotices: PaymentNotice[];
   history: { fromStatus: string | null; toStatus: string; changedAt: string; changedBy: string | null; reason: string | null }[];
 }
 export interface ManualPayment { requestId: string; method: string; amount: number; reference: string | null; canFulfill: boolean }

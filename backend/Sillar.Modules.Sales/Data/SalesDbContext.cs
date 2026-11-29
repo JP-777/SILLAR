@@ -46,6 +46,9 @@ public class SalesDbContext(
     /// <summary>Pagos registrados. Hechos consumados, no estados.</summary>
     public DbSet<OrderPayment> OrderPayments => Set<OrderPayment>();
 
+    /// <summary>Avisos del cliente. No son pagos registrados.</summary>
+    public DbSet<OrderPaymentNotice> OrderPaymentNotices => Set<OrderPaymentNotice>();
+
     /// <summary>Historial de cambios de estado.</summary>
     public DbSet<OrderStatusChange> OrderStatusChanges => Set<OrderStatusChange>();
 

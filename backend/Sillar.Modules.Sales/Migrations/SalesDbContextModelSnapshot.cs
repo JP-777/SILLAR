@@ -553,6 +553,89 @@ namespace Sillar.Modules.Sales.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Sillar.Modules.Sales.Domain.OrderPaymentNotice", b =>
+                {
+                    b.Property<Guid>("OrderPaymentNoticeId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("order_payment_notice_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<Guid>("OrderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("order_id");
+
+                    b.Property<string>("OriginNode")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("origin_node");
+
+                    b.Property<string>("Reference")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("reference");
+
+                    b.Property<DateTimeOffset>("ReportedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("reported_at");
+
+                    b.Property<string>("ReportedByCustomerAccountHomeNode")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("reported_by_customer_account_home_node");
+
+                    b.Property<int>("ReportedByCustomerAccountLocalId")
+                        .HasColumnType("integer")
+                        .HasColumnName("reported_by_customer_account_local_id");
+
+                    b.Property<string>("ReportedByName")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("reported_by_name");
+
+                    b.Property<Guid>("RequestId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("request_id");
+
+                    b.Property<long>("RowVersion")
+                        .HasColumnType("bigint")
+                        .HasDefaultValue(1L)
+                        .HasColumnName("row_version");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("updated_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<bool>("WasLate")
+                        .HasColumnType("boolean")
+                        .HasColumnName("was_late");
+
+                    b.HasKey("OrderPaymentNoticeId")
+                        .HasName("pk_order_payment_notices");
+
+                    b.HasAlternateKey("OrderId", "OrderPaymentNoticeId")
+                        .HasName("uq_order_payment_notices_order_identity");
+
+                    b.HasIndex("OrderId", "RequestId")
+                        .IsUnique()
+                        .HasDatabaseName("uq_order_payment_notices_request");
+
+                    b.ToTable("order_payment_notices", "sales", t =>
+                        {
+                            t.HasCheckConstraint("ck_order_payment_notices_author", "btrim(reported_by_name) <> '' AND reported_by_customer_account_local_id > 0 AND btrim(reported_by_customer_account_home_node) <> ''");
+
+                            t.HasCheckConstraint("ck_order_payment_notices_reference", "reference IS NULL OR btrim(reference) <> ''");
+
+                            t.HasCheckConstraint("ck_order_payment_notices_request", "request_id <> '00000000-0000-0000-0000-000000000000'");
+                        });
+                });
+
             modelBuilder.Entity("Sillar.Modules.Sales.Domain.OrderSeries", b =>
                 {
                     b.Property<int>("OrderSeriesId")
@@ -646,6 +729,10 @@ namespace Sillar.Modules.Sales.Migrations
                         .HasColumnType("text")
                         .HasColumnName("origin_node");
 
+                    b.Property<Guid?>("PaymentNoticeId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("payment_notice_id");
+
                     b.Property<string>("Reason")
                         .HasMaxLength(1000)
                         .HasColumnType("character varying(1000)")
@@ -672,6 +759,8 @@ namespace Sillar.Modules.Sales.Migrations
 
                     b.HasIndex("OrderId")
                         .HasDatabaseName("idx_order_status_changes_order_id");
+
+                    b.HasIndex("OrderId", "PaymentNoticeId");
 
                     b.ToTable("order_status_changes", "sales", t =>
                         {
@@ -721,6 +810,16 @@ namespace Sillar.Modules.Sales.Migrations
                         .HasConstraintName("fk_order_payments_order_id");
                 });
 
+            modelBuilder.Entity("Sillar.Modules.Sales.Domain.OrderPaymentNotice", b =>
+                {
+                    b.HasOne("Sillar.Modules.Sales.Domain.Order", null)
+                        .WithMany()
+                        .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_order_payment_notices_order");
+                });
+
             modelBuilder.Entity("Sillar.Modules.Sales.Domain.OrderStatusChange", b =>
                 {
                     b.HasOne("Sillar.Modules.Sales.Domain.Order", null)
@@ -729,6 +828,13 @@ namespace Sillar.Modules.Sales.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_order_status_changes_order_id");
+
+                    b.HasOne("Sillar.Modules.Sales.Domain.OrderPaymentNotice", null)
+                        .WithMany()
+                        .HasForeignKey("OrderId", "PaymentNoticeId")
+                        .HasPrincipalKey("OrderId", "OrderPaymentNoticeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_order_status_changes_payment_notice");
                 });
 #pragma warning restore 612, 618
         }

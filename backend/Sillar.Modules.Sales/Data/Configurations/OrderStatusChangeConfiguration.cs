@@ -56,6 +56,12 @@ internal sealed class OrderStatusChangeConfiguration : IEntityTypeConfiguration<
                 "OR btrim(changed_by_admin_user_home_node) <> ''");
         });
 
+        builder.Property(x => x.PaymentNoticeId).HasColumnName("payment_notice_id");
+        builder.HasOne<OrderPaymentNotice>().WithMany()
+            .HasForeignKey(x => new { x.OrderId, x.PaymentNoticeId })
+            .HasPrincipalKey(x => new { x.OrderId, x.OrderPaymentNoticeId })
+            .OnDelete(DeleteBehavior.Restrict).HasConstraintName("fk_order_status_changes_payment_notice");
+
         builder.HasKey(x => x.OrderStatusChangeId).HasName("pk_order_status_changes");
 
         builder.Property(x => x.OrderStatusChangeId)

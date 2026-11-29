@@ -10,8 +10,11 @@ internal sealed class CustomerAccountConfiguration : IEntityTypeConfiguration<Cu
     {
         builder.ToTable("customer_accounts", table =>
         {
+            table.HasCheckConstraint("ck_customer_accounts_home_node_no_vacio", "btrim(home_node) <> ''");
             table.HasCheckConstraint("ck_customer_accounts_password_hash_no_vacio", "btrim(password_hash) <> ''");
         });
+
+        builder.Property(x => x.HomeNode).HasColumnName("home_node").IsRequired();
 
         builder.HasKey(x => x.CustomerAccountId).HasName("pk_customer_accounts");
 

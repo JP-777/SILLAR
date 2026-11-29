@@ -1,9 +1,35 @@
 # SPEC — M04 Clientes y Contacto
 
+**Fecha de creación:** 2026-08-21 20:47:59 -05:00 (America/Lima), incorporación registrada en `138afe9afc0ccd46366c581b6dfa5d411a624393`.
+**Última verificación:** 2026-11-29 15:02 -05:00 (America/Lima).
+**Commit contrastado:** `f10c14a54e3d5d79e1dfb01651d0e506ac0cc3d7` más cambios locales de atribución; el commit siguiente fija esta revisión.
+
+## Contrato vigente de atribución — cierre WEB
+
+La cuenta local conserva `home_node` desde su creación. Es obligatorio e inmutable y
+no se deriva del origen de la ficha replicada. `CrmDbContext` lo sella al guardar,
+también con las sobrecargas booleanas. Una migración sobre cuentas anteriores exige
+el nodo configurado en la conexión; sin él rechaza el cambio entero. El relleno
+conserva las fechas originales. Revertir la columna con cuentas presentes se niega.
+
+`ICurrentCustomerAttribution` devuelve nombre actual, identificador local de cuenta,
+nodo persistido y verificación real del correo. Relee ficha activa, cuenta y sesión
+vigente en cada llamada. Permite lectura en la misma transacción Read Committed del
+consumidor, sin otra conexión ni confirmar/cerrar la ajena; rechaza otra base o un
+nivel que pueda ocultar revocaciones. No expone hashes, tokens ni notas internas.
+Las fotografías que conserva el consumidor no referencian la cuenta local.
+
+La utilidad del nodo de migración vive en Shared.Data; CORE conserva su fachada.
+CRM no referencia la implementación de CORE. No se añadieron dependencias.
+`crm-atribucion-02`: **132/132**, cero omitidas, salida 0. La nueva versión aún debe
+pasar el ciclo físico de navegador y la puerta conjunta; los cierres marcados al
+final corresponden al alcance histórico, no acreditan esta continuación.
+
+
 - **Código:** `crm`
 - **Schema:** `crm`
-- **Versión:** 1.0.0
-- **Estado:** Borrador · listo para construir
+- **Versión:** 1.3.0
+- **Estado:** Integrado; ampliación de atribución con pruebas físicas aprobadas y ciclo conjunto pendiente
 - **Fase:** MVP · segundo módulo del árbol comercial
 
 > **El código y el schema son la misma palabra**, como en `core` y en `catalog`. El borrador
