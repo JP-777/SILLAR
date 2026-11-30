@@ -7,9 +7,9 @@
 
 **Alcance de los módulos nuevos:** M12 ofrece ayuda editorial con borradores, publicación y consultas sobre respuestas publicadas; no consume un proveedor de IA. M18 recibe listas escritas, aplica ofertas de temporada y permite cotizar, aceptar y atender hasta entrega. Ambas decisiones se documentan en sus SPEC y BITACORA.md. La comprobación visual de estas pantallas está pendiente por bloqueo del control del navegador; los recorridos por API y persistencia sí se ejecutaron.
 
-**Última modificación:** 2026-10-06 — America/Lima (filas de M03 y M07: CERRADO)
-**Última verificación parcial:** 2026-10-06 — America/Lima (filas de M03, M05a y M07, contra su evidencia integrada y contra `main`)
-**Commit de código verificado:** `d26f28a0439a9ac72dbedcc097dd8731b37a27c9`
+**Última modificación:** 2026-11-30 00:46 -05:00 — America/Lima (filas de M11, M12 y M18 alineadas con la cabecera del MVP; revisión del líder técnico)
+**Última verificación parcial:** 2026-11-30 00:46 -05:00 — America/Lima (filas de M11, M12 y M18, contra el código de la rama de trabajo)
+**Commit de código verificado:** `c15320c` (rama `trabajo/cierre-web-20261126`). Las verificaciones del 06/10 se hicieron contra `d26f28a0439a9ac72dbedcc097dd8731b37a27c9`.
 
 **Convención de estado:** ✅ se reserva exclusivamente para **CERRADO**, y en toda fila que lo lleva la explicación empieza por CERRADO. Un cierre propuesto, una entrega en curso o una candidata no llevan ✅.
 
@@ -108,7 +108,7 @@ CORE es demasiado grande para un solo ciclo de cinco pasos, así que se parte en
 |---|---|---|
 | 8 | **M05b Servicios (órdenes)** | Órdenes de servicio reales. **No existe en el diseño previo, se construye desde cero.** |
 | 9 | **M06 Seguimiento** | Historial de estados y tablero kanban. Es la trazabilidad que pidió la cliente en la entrevista. |
-| 10 | **M18 Campaña Escolar** | Operación de temporada: listas escolares atendidas por personal, con ofertas y —previsto— agentes de IA. **No es contenido publicado**, y por eso sale de M07, donde `docs/BITACORA.md:781` la había aparcado el 15 de agosto. |
+| 10 | **M18 Campaña Escolar** | Operación de temporada: listas escolares **de texto** atendidas por personal, con ofertas de temporada y vínculo **opcional** a productos del catálogo. **Sin IA en v1** (decisión del MVP, 29/11/2026). **No es contenido publicado**, y por eso sale de M07, donde `docs/BITACORA.md:781` la había aparcado el 15 de agosto. |
 
 Estos dos módulos son, comercialmente, el diferenciador más fuerte del producto: casi ningún sistema de este segmento ofrece seguimiento de trabajos personalizados.
 
@@ -129,8 +129,8 @@ Introduce autenticación de clientes finales, distinta de la de administradores.
 | Orden | Módulo | Notas |
 |---|---|---|
 | 11 | **M10 Reportes** | Analítica sobre eventos publicados por los demás módulos. |
-| 12 | **M11 Pagos** | Pasarela de pago en línea. |
-| 13 | **M12 Asistente** | Chatbot con IA. Requiere definir alcance con precisión antes de estimar. |
+| 12 | **M11 Pagos** | **APLAZADO** (decisión de JP, 26/11/2026): el Yape con confirmación manual de M03 cubre la necesidad. Excluido del árbol integrado; su código y pruebas se conservan en el rescate `2b3a702cec84`. Disparador: cuando confirmar pagos a mano se convierta en un trabajo, o se quiera vender a quien no pasa por la tienda. |
+| 13 | **M12 Asistente** | Ayuda editorial: borradores, publicación y respuestas sobre artículos publicados. **Sin proveedor de IA en v1** (decisión del MVP, 29/11/2026). Un chatbot con IA queda como evolución futura y exige definir su alcance antes de estimarlo. |
 
 **M09 Inventario sale de esta fase** y pasa a SILLAR ERP: sin existencias fiables no hay punto de venta que valga.
 
