@@ -64,7 +64,22 @@ test('la navegación y las rutas dependen de la capacidad services', () => {
 test('la portada sitúa Servicios entre Catálogo y CRM y solo aporta con publicados', () => {
   const home = source('src/platform/homeSections.ts');
   const services = source('src/modules/services/routes.tsx');
-  assert.match(home, /catalogHome, servicesHome, crmHome/);
+  // Lo que se protege es el ORDEN que dice el título, no que sean vecinos:
+  // la regex literal anterior exigía adyacencia y se rompió al insertarse
+  // salesHome entre Servicios y CRM, sin que Servicios dejara de estar «entre
+  // Catálogo y CRM» (revisión del líder técnico, 30/11/2026).
+  const declared = /HOME_SECTIONS[^=]*=\s*\[([^\]]*)\]/.exec(home);
+  assert.ok(declared, 'no se encontró HOME_SECTIONS');
+  const order = declared[1].split(',').map((item) => item.trim()).filter(Boolean);
+  const at = (name) => {
+    const index = order.indexOf(name);
+    assert.notEqual(index, -1, `${name} no está en HOME_SECTIONS`);
+    return index;
+  };
+  assert.ok(
+    at('catalogHome') < at('servicesHome') && at('servicesHome') < at('crmHome'),
+    `Servicios debe ir entre Catálogo y CRM; orden actual: ${order.join(', ')}`,
+  );
   assert.match(services, /state\.data\.length > 0/);
   assert.match(services, /hasContent \? 'con-contenido' : 'vacio'/);
   assert.match(services, /return hasContent \?/);
