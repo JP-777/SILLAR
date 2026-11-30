@@ -26,6 +26,7 @@ const expected = {
   featured_project: 'Trabajo destacado',
   installation: 'Instalación',
   installation_time_zone: 'Zona horaria del negocio',
+  knowledge_article: 'Artículo de ayuda',
   order_indicators: 'Indicadores de pedidos',
   media_asset: 'Archivo',
   module: 'Módulo',
@@ -36,6 +37,7 @@ const expected = {
   product_item: 'Presentación',
   promotion: 'Promoción',
   service_entry: 'Servicio',
+  service_order: 'Orden de servicio',
   setting: 'Ajuste',
   social_link: 'Red social',
 };
@@ -71,6 +73,18 @@ const surfaces = [
     exportName: 'crmAuditEntityVocabulary',
     moduleCode: 'crm',
     count: 3,
+  },
+  {
+    file: 'src/modules/service-orders/auditEntityVocabulary.ts',
+    exportName: 'serviceOrdersAuditEntityVocabulary',
+    moduleCode: 'service_orders',
+    count: 1,
+  },
+  {
+    file: 'src/modules/assistant/auditEntityVocabulary.ts',
+    exportName: 'assistantAuditEntityVocabulary',
+    moduleCode: 'assistant',
+    count: 1,
   },
 ];
 
@@ -114,13 +128,13 @@ function contributions() {
   return surfaces.map(contribution);
 }
 
-test('CORE + M01 + M02 + M05a + M04 activos componen exactamente las veinticinco etiquetas', () => {
+test('CORE + M01 + M02 + M04 + M05a + M05b + M10 + M12 activos componen exactamente las veintisiete etiquetas', () => {
   const actual = visibleAuditEntityLabelsFrom(
     contributions(),
     () => true,
   );
 
-  assert.equal(Object.keys(actual).length, 25);
+  assert.equal(Object.keys(actual).length, 27);
   assert.deepEqual(actual, expected);
 });
 
@@ -193,7 +207,7 @@ test('el registro pasa el predicado de actividad al compositor', () => {
   );
 });
 
-test('el registro contiene las seis contribuciones y ninguna etiqueta concreta', () => {
+test('el registro contiene las ocho contribuciones y ninguna etiqueta concreta', () => {
   const registry = source('src/platform/auditEntityVocabularies.ts');
 
   const body =
@@ -216,6 +230,8 @@ test('el registro contiene las seis contribuciones y ninguna etiqueta concreta',
     'cmsAuditEntityVocabulary',
     'servicesAuditEntityVocabulary',
     'crmAuditEntityVocabulary',
+    'serviceOrdersAuditEntityVocabulary',
+    'assistantAuditEntityVocabulary',
   ]);
 
   for (const label of Object.values(expected)) {
@@ -377,7 +393,9 @@ const auditPageVocabularyBaseline = {
   "contact_message": 0,
   "customer": 0,
   "customer_invitation": 0,
-  "service_entry": 0
+  "service_entry": 0,
+  "service_order": 0,
+  "knowledge_article": 0
 },
   labelLiteralCounts: {
   "Sesión": 0,
@@ -404,7 +422,9 @@ const auditPageVocabularyBaseline = {
   "Mensaje de contacto": 0,
   "Cliente": 0,
   "Invitación de cliente": 0,
-  "Servicio": 0
+  "Servicio": 0,
+  "Orden de servicio": 0,
+  "Artículo de ayuda": 0
 },
 };
 

@@ -4,6 +4,8 @@ import { cmsAuditEntityVocabulary } from '../modules/cms/cmsHome';
 import { coreAuditEntityVocabulary } from '../modules/core/auditEntityVocabulary';
 import { crmAuditEntityVocabulary } from '../modules/crm/routes';
 import { servicesAuditEntityVocabulary } from '../modules/services/routes';
+import { serviceOrdersAuditEntityVocabulary } from '../modules/service-orders/routes';
+import { assistantAuditEntityVocabulary } from '../modules/assistant/routes';
 import {
   auditEntityLabel,
   reportAuditEntityConflictInDevelopment,
@@ -26,6 +28,8 @@ export const AUDIT_ENTITY_VOCABULARIES: readonly AuditEntityVocabulary[] = [
   cmsAuditEntityVocabulary,
   servicesAuditEntityVocabulary,
   crmAuditEntityVocabulary,
+  serviceOrdersAuditEntityVocabulary,
+  assistantAuditEntityVocabulary,
 ];
 
 const reportAuditEntityConflict: AuditEntityVocabularyConflictReporter = (
