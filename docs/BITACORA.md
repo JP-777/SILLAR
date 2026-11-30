@@ -1,8 +1,8 @@
 # Bitácora de SILLAR
 
 **Fecha de creación:** 14 de agosto de 2026, 23:25:09 -05:00 (America/Lima).
-**Última verificación de esta continuación:** 2026-11-30 13:03 -05:00 (America/Lima), commit `6a3412cf24ff19b9f234f7be3686ea2948153bba`.
-**Commit del MVP:** `e7650978ad0b1711c4a329659a03afd553c509e9`. Última puerta completa intentada: `8a3481f402460bb32c887b3d203cb2100ee8fc36` (octava corrida).
+**Última verificación de esta continuación:** 2026-11-30 18:00 -05:00 (America/Lima), base `e9f892d` más la corrección de pruebas registrada abajo.
+**Commit del MVP:** `e7650978ad0b1711c4a329659a03afd553c509e9`. Última puerta completa intentada: `e9f892d` (novena corrida, 1–4 verdes, 5 roja, 6 no ejecutada).
 
 ## Continuación: cierre único de SILLAR WEB — 26 de noviembre de 2026
 
@@ -18,6 +18,20 @@ aplazado y excluido del árbol integrado: Yape manual en M03 cubre v1. No fusion
 ni rebasar `main`. Se permiten commits y empujes de la rama de trabajo. El encargo
 del 26/11 sustituye las antiguas restricciones de aprobación por etapas de
 `CLAUDE.md`; las decisiones reversibles se toman y se registran.
+
+### 2026-11-30 18:00 -05:00 · barreras contrastadas y paridad M12
+
+- **Base:** `e9f892d` más esta corrección. `AssistantQuarantineTests` ahora verifica admisión y migraciones WEB, separación de huellas y lectura fallida en el flujo productivo general. `PaymentsQuarantineTests` conserva sus rechazos; `AssistantNegativeDeploymentTests` invoca la composición candidata que realmente protege. No se altera la política productiva para dar verde.
+- **Observado:** 23/23 focales verdes. Volver a excluir M12 produjo 12 fallidas; permitir huellas M11 produjo 7; montar la candidata sin licencia produjo 1. Restaurados ambos archivos productivos y nuevamente 23/23, cero omitidas. Evidencia resumida versionada en `docs/evidencias/CONTROLES-CUARENTENA-20261130.txt`; los registros completos permanecen locales.
+- **Paridad:** la etapa 4 y el restaurador E2E incorporan migraciones M12, y el entorno E2E provisiona su licencia explícitamente. Omitir un módulo admitido no es una forma válida de certificarlo. M18 permanece pendiente según el orden de JP.
+- **Pendiente:** repetir la puerta entera sobre el commit limpio; no se traslada este verde focal a otras suites. Sin cambios de textos de cliente, precios, cobros ni dependencias.
+
+### 2026-11-30 17:56 -05:00 · novena puerta: clasificación antes de corregir
+
+- **Árbol observado:** `e9f892d`. Etapas 1–4 verdes; etapa 5 roja en API: 25 aprobadas, 13 fallidas, cero omitidas; etapa 6 no ejecutada. Registro local `tmp/cierre-web/puerta-09.log`, salida 1. No hay 6/6.
+- **Clasificación: código de pruebas, no entorno.** Doce expectativas siguen excluyendo Assistant del catálogo o interpretando sus huellas como cuarentena. El SPEC M12 vigente, §MVP funcional, y `AssistantModule` ya admiten la ayuda editorial WEB; `QuarantinedModules.Codes` conserva solo Payments. La prueba negativa restante llama al mapper WEB con los servicios de la candidata antigua: el servicio `AsistenteWeb` no está registrado y ASP.NET intenta inferirlo como cuerpo de GET.
+- **Decisión:** actualizar los oráculos al contrato vigente, conservar la exclusión de Payments y probar que sus huellas siguen abortando aunque Assistant esté presente. La candidata negativa seguirá probándose mediante su propia composición. La licencia y activación WEB siguen siendo puertas de CORE, cuya prueba física `LicenciasYPermisosPersistenciaTests` las ejecuta en la operación.
+- **Pendiente:** corrección, controles deliberados y nueva corrida completa. M18 continúa aparcado; esta corrida no lo acredita. Ningún texto de cliente, precio, cobro ni dependencia cambia por esta corrección.
 
 ### 2026-11-30 13:03 -05:00 · revisión integrada y comprobada
 

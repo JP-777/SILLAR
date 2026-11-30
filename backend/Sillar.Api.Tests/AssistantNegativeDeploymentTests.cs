@@ -29,7 +29,14 @@ public sealed class AssistantNegativeDeploymentTests
         builder.Services.AddAssistantHostCandidates();
         using var app = builder.Build();
 
-        new AssistantModule().MapEndpoints(app);
+        var mapperInvoked = false;
+        app.MapAssistantProtectedRoutes(new AssistantRouteCompositionState(true, true,
+            AssistantHostEvidenceSnapshot.Denied(AssistantHostDenialReason.Unresolved)), endpoints =>
+        {
+            mapperInvoked = true;
+            endpoints.MapGet("/api/admin/assistant/control", () => "No debe montarse");
+        });
+        Assert.False(mapperInvoked);
 
         var routes = ((IEndpointRouteBuilder)app).DataSources
             .SelectMany(source => source.Endpoints)

@@ -9,8 +9,8 @@ using static Sillar.Api.Tests.HostDePrueba;
 namespace Sillar.Api.Tests;
 
 /// <summary>
-/// Barreras no físicas de la cuarentena M12. Las observaciones persistentes se
-/// simulan; la consulta real a PostgreSQL queda pendiente de QA física.
+/// Admisión de M12 WEB y separación de la cuarentena M11. Las observaciones
+/// son controladas; las puertas físicas de licencia y activación se prueban en CORE.
 /// </summary>
 public sealed class AssistantQuarantineTests
 {
@@ -18,7 +18,7 @@ public sealed class AssistantQuarantineTests
     private const string PaymentsCode = "payments";
 
     [Fact]
-    public void T1_Assistant_esta_en_el_binario_pero_no_en_los_modulos_admitidos()
+    public void T1_Assistant_esta_en_el_binario_y_en_los_modulos_admitidos()
     {
         var deployment = Path.GetDirectoryName(RutaDelBinario())!;
         Assert.True(File.Exists(Path.Combine(deployment, "Sillar.Modules.Assistant.dll")));
@@ -28,28 +28,14 @@ public sealed class AssistantQuarantineTests
 
         Assert.Contains(discovered, module => module.Code == AssistantCode);
         Assert.DoesNotContain(discovered, module => module.Code == PaymentsCode);
-        Assert.DoesNotContain(admitted, module => module.Code == AssistantCode);
+        Assert.Contains(admitted, module => module.Code == AssistantCode);
 
-        // Caso controlado "solo Assistant": el oráculo se construye con los
-        // módulos reales descubiertos, pero sin Payments. Así se conserva la
-        // cobertura original y el verde no depende de que falte su DLL.
-        var onlyAssistantQuarantined = discovered
-            .Where(module => module.Code != PaymentsCode)
-            .ToArray();
-        var admittedWithoutPayments = Admit(onlyAssistantQuarantined);
-        var expectedWithoutPayments = onlyAssistantQuarantined
-            .Where(module => module.Code != AssistantCode)
-            .Select(module => module.Code)
-            .ToArray();
-
-        Assert.Contains(onlyAssistantQuarantined, module => module.Code == AssistantCode);
-        Assert.DoesNotContain(onlyAssistantQuarantined, module => module.Code == PaymentsCode);
-        Assert.DoesNotContain(admittedWithoutPayments, module => module.Code == AssistantCode);
-        Assert.Equal(expectedWithoutPayments, admittedWithoutPayments.Select(module => module.Code));
+        Assert.Equal(discovered.Where(module => module.Code != PaymentsCode).Select(module => module.Code),
+            admitted.Select(module => module.Code));
     }
 
     [Fact]
-    public void T2_El_plan_excluye_las_dos_migraciones_Assistant_y_conserva_las_demas()
+    public void T2_El_plan_incluye_las_migraciones_Assistant_y_excluye_Payments()
     {
         var discovered = Discover();
         var admitted = Admit(discovered);
@@ -61,11 +47,11 @@ public sealed class AssistantQuarantineTests
 
         Assert.Contains(discovered, module => module.Code == AssistantCode);
         Assert.DoesNotContain(discovered, module => module.Code == PaymentsCode);
-        Assert.DoesNotContain(admitted, module => module.Code == AssistantCode);
+        Assert.Contains(admitted, module => module.Code == AssistantCode);
         Assert.DoesNotContain(admitted, module => module.Code == PaymentsCode);
 
         var expectedCodes = completeGraph.InstallationOrder
-            .Where(module => module.Code is not AssistantCode and not PaymentsCode)
+            .Where(module => module.Code is not PaymentsCode)
             .Select(module => module.Code)
             .ToArray();
         var actualCodes = admittedGraph.InstallationOrder.Select(module => module.Code).ToArray();
@@ -75,7 +61,7 @@ public sealed class AssistantQuarantineTests
             .Where(module => module is IModuleMigrations)
             .Select(module => module.Code)
             .ToArray();
-        Assert.DoesNotContain(AssistantCode, installationPlan);
+        Assert.Contains(AssistantCode, installationPlan);
 
         var assistant = Assert.IsAssignableFrom<IModuleMigrations>(
             Assert.Single(discovered, module => module.Code == AssistantCode));
@@ -83,54 +69,52 @@ public sealed class AssistantQuarantineTests
             "Host=127.0.0.1;Database=no_abrir;Username=no_abrir;Password=no_abrir");
         Assert.Contains(known, migration => migration.Contains("AssistantInitial", StringComparison.Ordinal));
         Assert.Contains(known, migration => migration.Contains("AssistantQuotaLedger", StringComparison.Ordinal));
+        Assert.Contains(known, migration => migration.Contains("AutoriaEditorialWeb", StringComparison.Ordinal));
     }
 
     [Fact]
-    public void T3_Una_activacion_activa_aborta_con_el_estado_real_visible()
+    public async Task T3_Assistant_activo_no_oculta_huellas_de_Payments()
     {
-        var error = AssertBlocked(Observation(
-            hasModule: true,
-            hasActivation: true,
-            isActive: true));
-
+        await ObserveAll(Observation(AssistantCode, hasModule: true, hasActivation: true, isActive: true), Observation(PaymentsCode));
+        var error = await Assert.ThrowsAnyAsync<Exception>(() => ObserveAll(
+            Observation(AssistantCode, hasModule: true, hasActivation: true, isActive: true),
+            Observation(PaymentsCode, hasActivation: true, isActive: true)));
         Assert.Contains("activación activa", error.Message);
         Assert.Contains("No se eliminaron filas", error.Message);
-        Assert.Contains("autorizada por JP", error.Message);
     }
 
     [Fact]
-    public void T4_Huellas_inactivas_historicas_o_medios_tambien_abortan()
+    public async Task T4_Assistant_historico_no_oculta_medios_de_Payments()
     {
-        var inactive = AssertBlocked(Observation(
-            hasModule: true,
-            hasActivation: true,
-            isActive: false));
-        Assert.Contains("inactiva o histórica", inactive.Message);
-
-        var media = AssertBlocked(Observation(hasMedia: true));
-        Assert.Contains("owner_module_code", media.Message);
+        await ObserveAll(Observation(AssistantCode, hasModule: true, hasActivation: true, hasMedia: true), Observation(PaymentsCode));
+        var error = await Assert.ThrowsAnyAsync<Exception>(() => ObserveAll(
+            Observation(AssistantCode, hasModule: true, hasActivation: true), Observation(PaymentsCode, hasMedia: true)));
+        Assert.Contains("owner_module_code es 'payments'", error.Message);
     }
 
     [Fact]
-    public void T5_Un_schema_Assistant_preexistente_requiere_conciliacion()
+    public async Task T5_El_schema_Assistant_es_admitido_pero_Payments_sigue_bloqueado()
     {
-        var error = AssertBlocked(Observation(hasSchema: true));
-
-        Assert.Contains("schema 'assistant'", error.Message);
+        await ObserveAll(Observation(AssistantCode, hasSchema: true), Observation(PaymentsCode));
+        var error = await Assert.ThrowsAnyAsync<Exception>(() => ObserveAll(
+            Observation(AssistantCode, hasSchema: true), Observation(PaymentsCode, hasSchema: true)));
+        Assert.Contains("schema 'payments'", error.Message);
         Assert.Contains("conciliación", error.Message);
+        var missing = await Assert.ThrowsAnyAsync<Exception>(() => ObserveAll(Observation(AssistantCode)));
+        Assert.Contains("inequívoca", missing.Message);
     }
 
     [Fact]
-    public void T6_Configuracion_y_entorno_no_pueden_retirar_la_cuarentena()
+    public void T6_El_ajuste_antiguo_no_reintroduce_la_cuarentena_Assistant()
     {
         const string setting = "Modules__AssistantQuarantine";
         var previous = Environment.GetEnvironmentVariable(setting);
 
         try
         {
-            Environment.SetEnvironmentVariable(setting, "false");
+            Environment.SetEnvironmentVariable(setting, "true");
             var admitted = Admit(Discover());
-            Assert.DoesNotContain(admitted, module => module.Code == AssistantCode);
+            Assert.Contains(admitted, module => module.Code == AssistantCode);
         }
         finally
         {
@@ -144,12 +128,12 @@ public sealed class AssistantQuarantineTests
         var discovered = Discover();
         var admitted = Admit(discovered);
         var expected = discovered
-            .Where(module => module.Code is not AssistantCode and not PaymentsCode)
+            .Where(module => module.Code is not PaymentsCode)
             .ToArray();
 
         Assert.Contains(discovered, module => module.Code == AssistantCode);
         Assert.DoesNotContain(discovered, module => module.Code == PaymentsCode);
-        Assert.DoesNotContain(admitted, module => module.Code == AssistantCode);
+        Assert.Contains(admitted, module => module.Code == AssistantCode);
         Assert.DoesNotContain(admitted, module => module.Code == PaymentsCode);
 
         Assert.Equal(expected.Select(module => module.Code), admitted.Select(module => module.Code));
@@ -190,8 +174,8 @@ public sealed class AssistantQuarantineTests
     public async Task T9_Una_lectura_fallida_aborta_en_vez_de_suponer_ausencia()
     {
         var observationType = ApiAssembly().GetType(
-            "Sillar.Api.Modularity.AssistantQuarantineObservation", throwOnError: true)!;
-        var taskType = typeof(Task<>).MakeGenericType(observationType);
+            "Sillar.Api.Modularity.QuarantinedModuleObservation", throwOnError: true)!;
+        var taskType = typeof(Task<>).MakeGenericType(typeof(IReadOnlyList<>).MakeGenericType(observationType));
         var delegateType = typeof(Func<,>).MakeGenericType(typeof(CancellationToken), taskType);
         var token = Expression.Parameter(typeof(CancellationToken), "token");
         var failure = Expression.Throw(
@@ -202,7 +186,7 @@ public sealed class AssistantQuarantineTests
         var reader = Expression.Lambda(delegateType, failure, token).Compile();
 
         var method = QuarantineType().GetMethods(BindingFlags.Static | BindingFlags.NonPublic)
-            .Single(candidate => candidate.Name == "EnsureSafeAsync"
+            .Single(candidate => candidate.Name == "EnsureAllSafeAsync"
                 && candidate.GetParameters()[0].ParameterType.IsGenericType);
         var pending = Assert.IsAssignableFrom<Task>(
             method.Invoke(null, [reader, CancellationToken.None]));
@@ -229,38 +213,24 @@ public sealed class AssistantQuarantineTests
         return guard >= 0 && guard < migrations && guard < synchronization;
     }
 
-    private static Exception AssertBlocked(object observation)
+    private static Task ObserveAll(params object[] observations)
     {
-        var method = QuarantineType().GetMethod(
-            "EnsureObservationSafe", BindingFlags.Static | BindingFlags.NonPublic)!;
-        var wrapper = Assert.Throws<TargetInvocationException>(() =>
-            method.Invoke(null, [observation]));
-        var error = Assert.IsAssignableFrom<Exception>(wrapper.InnerException);
-        Assert.Equal("Sillar.Api.Modularity.StartupAbortedException", error.GetType().FullName);
-        return error;
+        var type = ApiAssembly().GetType("Sillar.Api.Modularity.QuarantinedModuleObservation", true)!;
+        var array = Array.CreateInstance(type, observations.Length);
+        for (var index = 0; index < observations.Length; index++) array.SetValue(observations[index], index);
+        var listType = typeof(IReadOnlyList<>).MakeGenericType(type);
+        var taskType = typeof(Task<>).MakeGenericType(listType);
+        var result = typeof(Task).GetMethod(nameof(Task.FromResult))!.MakeGenericMethod(listType).Invoke(null, [array]);
+        var reader = Expression.Lambda(typeof(Func<,>).MakeGenericType(typeof(CancellationToken), taskType),
+            Expression.Constant(result, taskType), Expression.Parameter(typeof(CancellationToken))).Compile();
+        return (Task)QuarantineType().GetMethod("EnsureAllSafeAsync", BindingFlags.Static | BindingFlags.NonPublic)!
+            .Invoke(null, [reader, CancellationToken.None])!;
     }
 
-    private static object Observation(
-        bool hasModule = false,
-        bool hasActivation = false,
-        bool isActive = false,
-        bool hasMedia = false,
-        bool hasSchema = false)
-    {
-        var type = ApiAssembly().GetType(
-            "Sillar.Api.Modularity.AssistantQuarantineObservation", throwOnError: true)!;
-        return Activator.CreateInstance(type,
-        [
-            false,
-            true,
-            hasModule,
-            hasActivation,
-            isActive,
-            hasMedia,
-            hasSchema,
-            null
-        ])!;
-    }
+    private static object Observation(string code, bool hasModule = false, bool hasActivation = false,
+        bool isActive = false, bool hasMedia = false, bool hasSchema = false)
+        => Activator.CreateInstance(ApiAssembly().GetType("Sillar.Api.Modularity.QuarantinedModuleObservation", true)!,
+            [code, false, true, hasModule, hasActivation, isActive, hasMedia, hasSchema, null])!;
 
     private static IReadOnlyList<IModule> Discover()
         => QuarantineModuleDiscoveryFixture.Discover();

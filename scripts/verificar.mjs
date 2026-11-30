@@ -2179,6 +2179,8 @@ const etapas = [
         // M08 conserva solo historial local, pero su instalación debe ser real.
         'Sillar.Modules.Portal',
         'Sillar.Modules.Reports',
+        // M12 WEB admitido: su esquema también debe pasar la puerta física.
+        'Sillar.Modules.Assistant',
       ];
       let salida = '';
       for (const modulo of modulos) {

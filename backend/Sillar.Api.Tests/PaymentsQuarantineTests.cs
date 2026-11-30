@@ -38,12 +38,12 @@ public sealed class PaymentsQuarantineTests
 
         Assert.Contains(discovered, module => module.Code == AssistantCode);
         Assert.DoesNotContain(discovered, module => module.Code == PaymentsCode);
-        Assert.DoesNotContain(admitted, module => module.Code == AssistantCode);
+        Assert.Contains(admitted, module => module.Code == AssistantCode);
         Assert.DoesNotContain(admitted, module => module.Code == PaymentsCode);
     }
 
     [Fact]
-    public void P3_El_plan_excluye_ambos_y_conserva_las_migraciones_restantes()
+    public void P3_El_plan_excluye_Payments_y_conserva_las_migraciones_restantes()
     {
         var discovered = Discover();
         var admitted = Admit(discovered);
@@ -54,12 +54,12 @@ public sealed class PaymentsQuarantineTests
         Assert.True(operational.IsValid, operational.DescribeErrors());
 
         var expectedOrder = complete.InstallationOrder
-            .Where(module => module.Code is not AssistantCode and not PaymentsCode)
+            .Where(module => module.Code is not PaymentsCode)
             .Select(module => module.Code);
         Assert.Equal(expectedOrder, operational.InstallationOrder.Select(module => module.Code));
 
         var expectedMigrations = complete.InstallationOrder
-            .Where(module => module.Code is not AssistantCode and not PaymentsCode)
+            .Where(module => module.Code is not PaymentsCode)
             .OfType<IModuleMigrations>()
             .Select(module => ((IModule)module).Code);
         var actualMigrations = operational.InstallationOrder
@@ -147,7 +147,7 @@ public sealed class PaymentsQuarantineTests
     }
 
     [Fact]
-    public void P8_Ni_configuracion_ni_entorno_retiraran_las_dos_cuarentenas()
+    public void P8_Ni_configuracion_ni_entorno_retiran_la_cuarentena_Payments()
     {
         var variables = new[]
         {
@@ -164,7 +164,7 @@ public sealed class PaymentsQuarantineTests
             }
 
             var admitted = Admit(Discover());
-            Assert.DoesNotContain(admitted, module => module.Code == AssistantCode);
+            Assert.Contains(admitted, module => module.Code == AssistantCode);
             Assert.DoesNotContain(admitted, module => module.Code == PaymentsCode);
         }
         finally
@@ -177,10 +177,10 @@ public sealed class PaymentsQuarantineTests
     }
 
     [Fact]
-    public void P9_Las_huellas_Assistant_siguen_bloqueando_independientemente()
+    public void P9_Una_observacion_Assistant_no_se_confunde_con_Payments()
     {
         var assistant = AssertBlocked(Observation(AssistantCode, hasModule: true));
-        Assert.Contains("módulo 'assistant'", assistant.Message);
+        Assert.Contains("módulo no reconocido 'assistant'", assistant.Message);
 
         // La foto limpia de Payments es aceptada por separado; no oculta la
         // huella anterior ni modifica su interpretación.
@@ -193,7 +193,7 @@ public sealed class PaymentsQuarantineTests
         var discovered = Discover();
         var admitted = Admit(discovered);
         var expected = discovered
-            .Where(module => module.Code is not AssistantCode and not PaymentsCode)
+            .Where(module => module.Code is not PaymentsCode)
             .ToArray();
 
         Assert.Equal(expected.Select(module => module.Code), admitted.Select(module => module.Code));
@@ -220,7 +220,7 @@ public sealed class PaymentsQuarantineTests
     }
 
     [Fact]
-    public void P12_La_guarda_de_ambos_precede_migraciones_y_sincronizacion()
+    public void P12_La_guarda_de_cuarentena_precede_migraciones_y_sincronizacion()
     {
         // Evidencia estructural: no acredita serialización entre procesos.
         var backend = BackendDirectory();

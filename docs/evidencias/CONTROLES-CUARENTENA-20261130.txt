@@ -1,0 +1,56 @@
+Fecha de creación y última verificación: 2026-11-30 18:00 -05:00 (America/Lima).
+Base: e9f892d, con las correcciones de pruebas incluidas junto a esta evidencia.
+Alcance: pruebas focales; no sustituye la puerta completa ni acredita M18.
+
+--- api-cuarentena-02 ---
+Test Run Successful.
+Total tests: 23
+     Passed: 23
+ Total time: 11.0285 Seconds
+
+--- control-excluir-assistant ---
+[xUnit.net 00:00:03.66]     Sillar.Api.Tests.PaymentsQuarantineTests.P8_Ni_configuracion_ni_entorno_retiran_la_cuarentena_Payments [FAIL]
+[xUnit.net 00:00:03.68]     Sillar.Api.Tests.AssistantQuarantineTests.T7_Los_demas_modulos_conservan_catalogo_orden_dependencias_y_montaje [FAIL]
+[xUnit.net 00:00:03.75]     Sillar.Api.Tests.AssistantQuarantineTests.T5_El_schema_Assistant_es_admitido_pero_Payments_sigue_bloqueado [FAIL]
+[xUnit.net 00:00:03.77]     Sillar.Api.Tests.AssistantQuarantineTests.T3_Assistant_activo_no_oculta_huellas_de_Payments [FAIL]
+[xUnit.net 00:00:03.81]     Sillar.Api.Tests.AssistantQuarantineTests.T4_Assistant_historico_no_oculta_medios_de_Payments [FAIL]
+[xUnit.net 00:00:03.83]     Sillar.Api.Tests.AssistantQuarantineTests.T2_El_plan_incluye_las_migraciones_Assistant_y_excluye_Payments [FAIL]
+[xUnit.net 00:00:03.84]     Sillar.Api.Tests.AssistantQuarantineTests.T6_El_ajuste_antiguo_no_reintroduce_la_cuarentena_Assistant [FAIL]
+[xUnit.net 00:00:03.84]     Sillar.Api.Tests.PaymentsQuarantineTests.P3_El_plan_excluye_Payments_y_conserva_las_migraciones_restantes [FAIL]
+[xUnit.net 00:00:03.85]     Sillar.Api.Tests.AssistantQuarantineTests.T1_Assistant_esta_en_el_binario_y_en_los_modulos_admitidos [FAIL]
+[xUnit.net 00:00:03.85]     Sillar.Api.Tests.PaymentsQuarantineTests.P10_El_resto_conserva_catalogo_orden_dependencias_y_rutas [FAIL]
+[xUnit.net 00:00:03.86]     Sillar.Api.Tests.PaymentsQuarantineTests.P9_Una_observacion_Assistant_no_se_confunde_con_Payments [FAIL]
+[xUnit.net 00:00:03.88]     Sillar.Api.Tests.PaymentsQuarantineTests.P2_Ningun_modulo_en_cuarentena_entra_al_catalogo_operativo [FAIL]
+Test Run Failed.
+Total tests: 23
+     Passed: 11
+     Failed: 12
+ Total time: 5.8399 Seconds
+
+--- control-permitir-huellas-payments ---
+[xUnit.net 00:00:03.59]     Sillar.Api.Tests.PaymentsQuarantineTests.P4_Registros_activos_inactivos_o_historicos_de_Payments_abortan [FAIL]
+[xUnit.net 00:00:04.05]     Sillar.Api.Tests.PaymentsQuarantineTests.P5_Medios_o_schema_de_Payments_abortan_sin_escrituras [FAIL]
+[xUnit.net 00:00:04.05]     Sillar.Api.Tests.PaymentsQuarantineTests.P6_Lectura_fallida_o_estado_indeterminado_siempre_abortan [FAIL]
+[xUnit.net 00:00:04.07]     Sillar.Api.Tests.PaymentsQuarantineTests.P7_Payments_es_NotFound_para_activacion_aunque_exista_su_schema [FAIL]
+[xUnit.net 00:00:04.14]     Sillar.Api.Tests.AssistantQuarantineTests.T5_El_schema_Assistant_es_admitido_pero_Payments_sigue_bloqueado [FAIL]
+[xUnit.net 00:00:04.15]     Sillar.Api.Tests.AssistantQuarantineTests.T3_Assistant_activo_no_oculta_huellas_de_Payments [FAIL]
+[xUnit.net 00:00:04.17]     Sillar.Api.Tests.AssistantQuarantineTests.T4_Assistant_historico_no_oculta_medios_de_Payments [FAIL]
+Test Run Failed.
+Total tests: 23
+     Passed: 16
+     Failed: 7
+ Total time: 9.0271 Seconds
+
+--- control-montar-candidata-sin-licencia ---
+[xUnit.net 00:00:05.33]     Sillar.Api.Tests.AssistantNegativeDeploymentTests.Resolver_la_composicion_negativa_no_monta_rutas_editoriales [FAIL]
+Test Run Failed.
+Total tests: 23
+     Passed: 22
+     Failed: 1
+ Total time: 11.7703 Seconds
+
+--- api-cuarentena-restaurada ---
+Test Run Successful.
+Total tests: 23
+     Passed: 23
+ Total time: 8.2397 Seconds
