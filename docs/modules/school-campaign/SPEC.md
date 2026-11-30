@@ -2,7 +2,7 @@
 
 **Fecha de creación:** 2026-11-29 18:26 -05:00 (America/Lima).
 **Última verificación:** 2026-11-30 00:15 -05:00 (America/Lima).
-**Commit contrastado:** `e938535` más implementación local del MVP.
+**Commit contrastado:** `e7650978ad0b1711c4a329659a03afd553c509e9`.
 
 ## Decisiones del MVP
 

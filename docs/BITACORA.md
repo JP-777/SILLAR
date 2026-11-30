@@ -1,8 +1,8 @@
 # Bitácora de SILLAR
 
 **Fecha de creación:** 14 de agosto de 2026, 23:25:09 -05:00 (America/Lima).
-**Última verificación de esta continuación:** 2026-11-30 00:20 -05:00 (America/Lima).
-**Commit de base:** `e938535` más cambios locales del MVP. Última puerta completa intentada: `8a3481f402460bb32c887b3d203cb2100ee8fc36` (octava corrida).
+**Última verificación de esta continuación:** 2026-11-30 00:22 -05:00 (America/Lima).
+**Commit del MVP:** `e7650978ad0b1711c4a329659a03afd553c509e9`. Última puerta completa intentada: `8a3481f402460bb32c887b3d203cb2100ee8fc36` (octava corrida).
 
 ## Continuación: cierre único de SILLAR WEB — 26 de noviembre de 2026
 
@@ -18,6 +18,12 @@ aplazado y excluido del árbol integrado: Yape manual en M03 cubre v1. No fusion
 ni rebasar `main`. Se permiten commits y empujes de la rama de trabajo. El encargo
 del 26/11 sustituye las antiguas restricciones de aprobación por etapas de
 `CLAUDE.md`; las decisiones reversibles se toman y se registran.
+
+### 2026-11-30 00:22 -05:00 · versión funcional guardada y disponible
+
+- **Commit de producto:** `e7650978ad0b1711c4a329659a03afd553c509e9`, «Completa el MVP WEB con Asistente y Campaña Escolar»: treinta archivos, sin credenciales, configuración de máquina ni paquetes nuevos. El árbol quedó limpio al terminar ese commit. Esta anotación y las cabeceras documentales se guardan después como constancia de ese artefacto.
+- **Observado después de desacoplar los procesos de la sesión:** API con CORE y doce módulos WEB activos; tienda respondiendo en loopback. Los servidores se dejaron ejecutándose en segundo plano. Las instrucciones de acceso y las credenciales generadas están en almacenamiento local ignorado por Git.
+- **Entrega funcional:** catálogo, contenido, clientes, compra con pago manual, servicios y seguimiento, B2B, portal, reportes, ayuda editorial y campaña escolar reunidos. Recorridos y límites descritos en las entradas anteriores. La revisión visual sigue pendiente por la política del navegador; la certificación sigue aplazada por JP. M11 y ERP no forman parte de este MVP. No se afirma 6/6.
 
 ### 2026-11-30 00:20 -05:00 · recorridos integrados completos y empaquetado del MVP
 
