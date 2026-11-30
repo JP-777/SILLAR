@@ -1,8 +1,8 @@
 # Bitácora de SILLAR
 
 **Fecha de creación:** 14 de agosto de 2026, 23:25:09 -05:00 (America/Lima).
-**Última verificación de esta continuación:** 2026-11-30 18:00 -05:00 (America/Lima), base `e9f892d` más la corrección de pruebas registrada abajo.
-**Commit del MVP:** `e7650978ad0b1711c4a329659a03afd553c509e9`. Última puerta completa intentada: `e9f892d` (novena corrida, 1–4 verdes, 5 roja, 6 no ejecutada).
+**Última verificación de esta continuación:** 2026-11-30 18:13 -05:00 (America/Lima), base `f0cbb8c` más la corrección de composición registrada abajo.
+**Commit del MVP:** `e7650978ad0b1711c4a329659a03afd553c509e9`. Última puerta completa intentada: `f0cbb8c` (décima corrida, 1–3 verdes, 4 roja, 5–6 no ejecutadas).
 
 ## Continuación: cierre único de SILLAR WEB — 26 de noviembre de 2026
 
@@ -18,6 +18,22 @@ aplazado y excluido del árbol integrado: Yape manual en M03 cubre v1. No fusion
 ni rebasar `main`. Se permiten commits y empujes de la rama de trabajo. El encargo
 del 26/11 sustituye las antiguas restricciones de aprobación por etapas de
 `CLAUDE.md`; las decisiones reversibles se toman y se registran.
+
+### 2026-11-30 18:13 -05:00 · composición M12 comprobada y migración por herramientas reparada
+
+- **Base:** `f0cbb8c` más los cambios de esta entrada. `AssistantDbContextFactory.cs:8` permite construir el contexto fuera del host, con la conexión del entorno y el historial `assistant.__migrations`; no añade paquetes. El registro WEB vigente está en `AssistantModule.cs:46` y las rutas en `:65`.
+- **Observado:** 353/353 pruebas del proyecto Assistant y 34/34 del puente, cero omitidas. Entre ellas, quince de composición WEB y siete de composición negativa candidata. Retirar las guardas iniciales de lectura, guardado, publicación y retirada produjo cuatro rojos; permitir una política candidata ausente produjo otro. Restauradas las fuentes productivas, ambas suites completas verdes. Evidencia: `docs/evidencias/COMPOSICION-M12-20261130.txt`.
+- **Herramientas EF:** compilación API sin errores ni advertencias; generación SQL sin seleccionar contexto manualmente ni arrancar el host, salida 0, con las tres migraciones M12. No se atribuye ejecución física a generar SQL: la siguiente puerta la comprobará contra su base propia.
+- **Limpieza observada:** consulta de `pg_database` sin resultados para las bases efímeras de las corridas 9 y 10; ambas fueron retiradas. Demo intacta.
+- **Decisiones visibles/económicas/dependencias:** ninguna. Las pruebas antiguas de política siguen existiendo en la candidata; no se relaja una guarda de producto para hacerlas pasar.
+
+### 2026-11-30 18:09 -05:00 · décima puerta: contexto de diseño ausente y composición antigua
+
+- **Árbol observado:** `f0cbb8c`. Etapas 1–3 verdes; etapa 4 roja al llegar a Assistant; etapas 5–6 no ejecutadas, salida 1. Registro local `tmp/cierre-web/puerta-10.log`. No es un problema TLS ni de PostgreSQL: las once migraciones anteriores terminaron; EF no pudo elegir el contexto de M12.
+- **Clasificación: código del arnés/producto de diseño.** M12 carece de `IDesignTimeDbContextFactory`, a diferencia de los otros módulos. El host sin instalar no registra su contexto y las herramientas encuentran varios candidatos. Mi inclusión en la etapa 4 omitió esta precondición; se corrige aportando la fábrica del contexto M12 con el mismo historial local y conexión explícita del entorno, sin arrancar el host ni migrar desde el panel.
+- **Otro rojo observado, focal y separado de la canónica:** `ModuloAssistantPreparadoTests`, 6/13 verdes y 7 fallidas. Clasificación: pruebas del registro candidato anterior aplicadas al módulo WEB. Se sustituyen por comprobaciones de identidad real aportada por el host, autoridad CORE ausente, vida scoped, rutas WEB y rechazos dentro de lectura/guardado/publicación/retirada. Las pruebas de la candidata en `ComposicionInternaAssistantTests` permanecen intactas.
+- **Focal del puente:** 5/7 verdes, 2 fallidas en `AssistantM12NegativeCompositionTests`: misma confusión entre el registro WEB y `AddAssistantInternalServices`. Se corrige solo la preparación para llamar a la composición candidata que sigue existiendo; se conservan sus aserciones de ausencia/duplicación de política, denegación y no exposición del adaptador EF.
+- **Sin cambios de textos de cliente, precios, cobros o paquetes.** El inventario se preparó fuera del árbol mientras corría la puerta; la lectura posterior redujo las referencias pendientes a 28, sin incorporar código rescatado.
 
 ### 2026-11-30 18:00 -05:00 · barreras contrastadas y paridad M12
 

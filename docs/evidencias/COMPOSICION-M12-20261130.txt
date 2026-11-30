@@ -1,0 +1,66 @@
+Fecha de creación y última verificación: 2026-11-30 18:13 -05:00 (America/Lima).
+Base: f0cbb8c más la corrección de composición y fábrica incluida con esta evidencia.
+No sustituye la puerta canónica ni acredita M18.
+
+--- m12-composicion-01 ---
+[xUnit.net 00:00:23.47]     Sillar.Modules.Assistant.Tests.ModuloAssistantPreparadoTests.RegistroDobleSeRechazaSinSobrescribirContexto [FAIL]
+[xUnit.net 00:00:23.51]     Sillar.Modules.Assistant.Tests.ModuloAssistantPreparadoTests.MetadatosAdministrativosSonLegibles [FAIL]
+[xUnit.net 00:00:23.65]     Sillar.Modules.Assistant.Tests.ModuloAssistantPreparadoTests.RechazaPoliticasEditorialesDuplicadas [FAIL]
+[xUnit.net 00:00:23.73]     Sillar.Modules.Assistant.Tests.ModuloAssistantPreparadoTests.SinAutoridadDeInstalacionNoRegistraModulo [FAIL]
+[xUnit.net 00:00:24.63]     Sillar.Modules.Assistant.Tests.ModuloAssistantPreparadoTests.RechazaPoliticaEditorialRegistradaComoFabrica [FAIL]
+[xUnit.net 00:00:24.67]     Sillar.Modules.Assistant.Tests.ModuloAssistantPreparadoTests.SinPoliticaEditorialNoRegistraModulo [FAIL]
+[xUnit.net 00:00:39.65]     Sillar.Modules.Assistant.Tests.ModuloAssistantPreparadoTests.RegistraContextoYLectorPublicoSinConectarBase [FAIL]
+Test Run Failed.
+Total tests: 13
+     Passed: 6
+     Failed: 7
+ Total time: 51.3937 Seconds
+
+--- m12-puente-01 ---
+[xUnit.net 00:00:03.39]     Sillar.Host.AssistantBridge.Tests.AssistantM12NegativeCompositionTests.Politica_ausente_o_duplicada_no_habilita_la_fachada [FAIL]
+[xUnit.net 00:00:03.43]     Sillar.Host.AssistantBridge.Tests.AssistantM12NegativeCompositionTests.M12_real_sin_autoridades_deniega_y_no_expone_el_adaptador_EF [FAIL]
+Test Run Failed.
+Total tests: 7
+     Passed: 5
+     Failed: 2
+ Total time: 5.3874 Seconds
+
+--- m12-autorizacion-rojo ---
+[xUnit.net 00:00:06.68]     Sillar.Modules.Assistant.Tests.ModuloAssistantPreparadoTests.GuardarRechazaEnLaOperacionAntesDeValidarOEscribir [FAIL]
+[xUnit.net 00:00:07.40]     Sillar.Modules.Assistant.Tests.ModuloAssistantPreparadoTests.PublicarYRetirarRechazanEnLaOperacion(retirar: True) [FAIL]
+[xUnit.net 00:00:07.81]     Sillar.Modules.Assistant.Tests.ModuloAssistantPreparadoTests.PublicarYRetirarRechazanEnLaOperacion(retirar: False) [FAIL]
+[xUnit.net 00:00:09.14]     Sillar.Modules.Assistant.Tests.ModuloAssistantPreparadoTests.LaLecturaAdministrativaRechazaAntesDeConsultarDatos [FAIL]
+Test Run Failed.
+Total tests: 15
+     Passed: 11
+     Failed: 4
+ Total time: 11.4022 Seconds
+
+--- m12-autorizacion-restaurada ---
+Test Run Successful.
+Total tests: 15
+     Passed: 15
+ Total time: 8.4271 Seconds
+
+--- m12-politica-rojo ---
+[xUnit.net 00:00:03.37]     Sillar.Host.AssistantBridge.Tests.AssistantM12NegativeCompositionTests.Politica_ausente_o_duplicada_no_habilita_la_fachada [FAIL]
+Test Run Failed.
+Total tests: 1
+     Failed: 1
+ Total time: 5.2065 Seconds
+
+--- m12-puente-completo ---
+Test Run Successful.
+Total tests: 34
+     Passed: 34
+ Total time: 6.8425 Seconds
+
+--- m12-completo ---
+Test Run Successful.
+Total tests: 353
+     Passed: 353
+ Total time: 10.0470 Seconds
+
+Fábrica: compilación API 0 errores/0 advertencias. EF migrations script sin --context ni arranque del host: salida 0.
+Migraciones generadas: 20261020120000_AssistantInitial; 20261020170000_AssistantQuotaLedger; 20261129233500_AutoriaEditorialWeb.
+La ejecución física corresponde a la siguiente puerta.

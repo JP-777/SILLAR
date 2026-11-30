@@ -3,7 +3,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Sillar.Core.Contracts;
 using Sillar.Host.AssistantBridge;
-using Sillar.Modules.Assistant;
+using Sillar.Modules.Assistant.Composition;
 using Sillar.Modules.Assistant.Authorization;
 using Sillar.Modules.Assistant.Data.Repositories;
 using Sillar.Modules.Assistant.Domain;
@@ -75,12 +75,10 @@ public sealed class AssistantM12NegativeCompositionTests
     [Fact]
     public void Politica_ausente_o_duplicada_no_habilita_la_fachada()
     {
-        var module = new AssistantModule();
-
         var missing = new ServiceCollection();
         missing.AddAssistantHostCandidates();
         Assert.Throws<InvalidOperationException>(() =>
-            module.RegisterServices(missing, Configuration()));
+            missing.AddAssistantInternalServices(ConfigurarPersistencia, Policy()));
         Assert.DoesNotContain(missing, x =>
             x.ServiceType == typeof(IAssistantEditorialAdministration));
 
@@ -90,19 +88,19 @@ public sealed class AssistantM12NegativeCompositionTests
         duplicated.AddSingleton(policy);
         duplicated.AddSingleton(policy);
         Assert.Throws<InvalidOperationException>(() =>
-            module.RegisterServices(duplicated, Configuration()));
+            duplicated.AddAssistantInternalServices(ConfigurarPersistencia, policy));
         Assert.DoesNotContain(duplicated, x =>
             x.ServiceType == typeof(IAssistantEditorialAdministration));
     }
 
     [Fact]
-    public async Task M12_real_sin_autoridades_deniega_y_no_expone_el_adaptador_EF()
+    public async Task La_candidata_sin_autoridades_deniega_y_no_expone_el_adaptador_EF()
     {
         var services = new ServiceCollection();
         services.AddAssistantHostCandidates();
         var policy = Policy();
         services.AddSingleton(policy);
-        new AssistantModule().RegisterServices(services, Configuration());
+        services.AddAssistantInternalServices(ConfigurarPersistencia, policy);
 
         Assert.Single(services, x =>
             x.ServiceType == typeof(EditorialPersistencePolicy));
@@ -201,6 +199,9 @@ public sealed class AssistantM12NegativeCompositionTests
         Assert.Equal(0, revocable.Calls);
         Assert.Equal(0, inner.Calls);
     }
+
+    private static void ConfigurarPersistencia(DbContextOptionsBuilder options)
+        => options.UseNpgsql(Configuration().GetConnectionString("Default"));
 
     private static IConfiguration Configuration() => new ConfigurationBuilder()
         .AddInMemoryCollection(new Dictionary<string, string?>
