@@ -1,3 +1,5 @@
+import { schoolNavigation } from '../modules/school-campaign/routes';
+import { assistantNavigation } from '../modules/assistant/routes';
 import { b2bNavigation } from '../modules/b2b/routes';
 import { catalogNavigation } from '../modules/catalog/routes';
 import { cmsNavigation } from '../modules/cms/routes';
@@ -32,9 +34,8 @@ export interface NavItem {
 /**
  * Lo que cada módulo exporta para integrarse en el panel.
  *
- * Cuando exista M01, traerá su `routes.ts` con una constante de este tipo y la
- * aplicación la recogerá si el módulo está activo. Hoy no hay ninguno: la lista
- * de abajo está vacía a propósito.
+ * Cada módulo aporta su constante desde sus rutas y la aplicación la recoge
+ * únicamente si está activo y el usuario tiene las operaciones necesarias.
  */
 export interface ModuleNavigation {
   /** Código del módulo, el mismo que devuelve `/api/capabilities`. */
@@ -64,6 +65,8 @@ export const MODULE_NAVIGATION: readonly ModuleNavigation[] = [
   trackingNavigation,
   reportingNavigation,
   salesNavigation,
+  assistantNavigation,
+  schoolNavigation,
 ];
 
 /** Filtra la navegación por módulos activos y por rol. */

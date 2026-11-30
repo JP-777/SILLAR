@@ -1,5 +1,9 @@
 # Pendientes
 
+**Verificación del MVP WEB:** 2026-11-30 00:15 -05:00 (America/Lima), base `e938535` más cambios locales. La creación y procedencia histórica figuran abajo. Por mandato de JP del 29/11, se prioriza el producto funcional; certificación integral y clasificación exhaustiva de rescates quedan aplazadas. Main no se fusiona sin autorización. Los estados de esta revisión describen la rama de trabajo, sin atribuir sus cambios a main.
+
+**Pendientes posteriores al MVP:** observar las pantallas nuevas cuando el control del navegador permita acceder a la instancia; ejecutar la puerta completa sobre el artefacto final; completar la acreditación temporal de cobertura de pagos en reportes. M11 sigue aplazado y excluido; un proveedor de pagos o IA requiere un encargo posterior. El detalle de implementación y comprobaciones está en BITACORA.md.
+
 **Última modificación parcial:** 2026-10-15 — America/Lima (entradas 25, 27, 34 y 35). **Procedencia verificada:** §25/JP-01 decidida en `1a07bb0c715e57bcb3ead52c083f739e0f372a25` (04/10) y recuperada sin cambios desde `196b9c6deb206bc2ed91662f3517347eef65dc10`; §27 y §34 desde el cierre M08, tree `6de2517370b0e5c257e4926a57260ecd090edaad` (15/10); §35 desde `6b4b5d140ca8fe6f1ea6a00ccbf00335de5ce714` (restaurabilidad M05b, renumerada desde §34). Las entradas 31–33 mantienen su procedencia original en `db07c22b3d66ba2d1ac29ed9a9168715c5a968af`.
 
 **Creación:** 25 de agosto de 2026, 21:04:02 -05:00 — America/Lima (`1d3f78874cae9a57659166495bb84151b0797db4`)
@@ -16,7 +20,7 @@ Lo que está decidido pero no hecho, y lo que está aplazado a propósito.
 > **Cada entrada lleva su disparador.** Un pendiente sin disparador es un deseo: nunca hay un día
 > en que toque. Con disparador, alguien lo encuentra el día correcto.
 >
-> **Una rama no resuelve un pendiente.** Un pendiente se resuelve cuando el arreglo está en `main`, no cuando existe una rama que lo arregla.
+> **Artefacto explícito.** Por mandato del 26/11 no se fusiona main. Una solución en la rama de trabajo se registra con su commit y sus comprobaciones, sin afirmar que esté integrada en main.
 >
 > **Al resolver una entrada, se borra de aquí y se registra donde corresponda** —bitácora del
 > módulo o `BITACORA.md`—. Este archivo no es un histórico: es lo que falta.
@@ -84,16 +88,15 @@ arquitectura y la de existencia están cerradas ahí.
 
 ---
 
-## 5 · M18 Campaña Escolar — sin SPEC
+## 5 · M18 Campaña Escolar — MVP implementado en la rama de trabajo
 
 **Qué pasa.** Salió de M07 —donde `BITACORA.md:781` la había aparcado el 15 de agosto— porque no
 es contenido publicado: es una **operación de temporada** con personal atendiendo listas, ofertas
 aplicándose y agentes de IA previstos.
 
-**Disparador.** Después de M03, en Fase 2. Antes hay que resolver una pregunta que decide el
-modelo entero: **¿las líneas de una lista escolar son productos concretos del catálogo, o texto
-genérico?** («1 cuaderno cuadriculado A4 de 100 hojas» no es un producto). Si son genéricas, el
-patrón de instantáneas y reenlace de `featured_products` **no aplica**.
+**Decisión del 29/11:** texto genérico con asociación opcional a una presentación del catálogo al cotizar. No se obliga al cliente a identificar productos. Implementados SPEC, esquema, API y pantallas de temporadas, listas y atención. El recorrido persistente llegó a entrega el 30/11. Véase `modules/school-campaign/SPEC.md`.
+
+**Disparador pendiente:** retomar la comprobación visual y la certificación integral cuando se habilite el navegador y JP retome esa fase. Reconocimiento de imágenes e IA quedan fuera del MVP; no bloquean la recepción de listas escritas.
 
 ---
 

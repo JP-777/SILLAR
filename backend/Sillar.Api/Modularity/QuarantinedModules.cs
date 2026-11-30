@@ -39,7 +39,6 @@ internal static class QuarantinedModules
     private static readonly IReadOnlySet<string> Codes =
         new HashSet<string>(StringComparer.OrdinalIgnoreCase)
         {
-            AssistantCode,
             PaymentsCode
         };
 

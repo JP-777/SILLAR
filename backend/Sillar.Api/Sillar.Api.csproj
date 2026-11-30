@@ -27,6 +27,7 @@
     <!-- Presencia binaria de M12 y de su puente Host. Ninguna de estas referencias
          registra autoridades, monta rutas ni acredita licencia. -->
     <ProjectReference Include="..\Sillar.Modules.Assistant\Sillar.Modules.Assistant.csproj" />
+    <ProjectReference Include="..\Sillar.Modules.SchoolCampaign\Sillar.Modules.SchoolCampaign.csproj" />
     <ProjectReference Include="..\Sillar.Host.AssistantBridge\Sillar.Host.AssistantBridge.csproj" />
   </ItemGroup>
 

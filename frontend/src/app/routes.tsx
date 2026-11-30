@@ -1,3 +1,4 @@
+import { schoolAdminRoutes, schoolPublicRoutes } from '../modules/school-campaign/routes';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { useCapability } from '../capabilities/useCapability';
 import { AdminShell } from '../layout/AdminShell';
@@ -17,6 +18,7 @@ import { serviceOrdersAdminRoutes } from '../modules/service-orders/routes';
 import { trackingRoutes } from '../modules/tracking/routes';
 import { salesAdminRoutes, salesPublicRoutes, SalesProductAction } from '../modules/sales/routes';
 import { ProductActionsContext } from '../shared/commerce/ProductActions';
+import { assistantAdminRoutes, assistantPublicRoutes } from '../modules/assistant/routes';
 import { reportingRoutes } from '../modules/reporting/routes';
 
 /**
@@ -48,6 +50,8 @@ export function AppRoutes() {
         {/* La tienda. Pública y fuera del panel: sin RequireAuth. */}
         {has('catalog') && catalogPublicRoutes}
         {has('services') && servicesPublicRoutes}
+        {has('assistant') && assistantPublicRoutes}
+        {has('school_campaign') && schoolPublicRoutes}
 
         {/* M04 también pertenece a esta superficie pública. */}
         {has('crm') && crmPublicRoutes}
@@ -76,6 +80,8 @@ export function AppRoutes() {
           {has('tracking') && trackingRoutes}
           {has('sales') && salesAdminRoutes}
           {has('reporting') && reportingRoutes}
+          {has('assistant') && assistantAdminRoutes}
+          {has('school_campaign') && schoolAdminRoutes}
         </Route>
       </Route>
 

@@ -233,6 +233,7 @@ internal static class ModuleBootstrapper
         var active = graph.InstallationOrder.Where(module => activeCodes.Contains(module.Code)).ToList();
 
         builder.Services.AddSingleton(new ModuleActivationSnapshot(activeModules));
+        builder.Services.AddSingleton(new Sillar.Modules.Assistant.Web.InstalacionDelAsistente(installationKey.Value));
 
         foreach (var module in active)
         {

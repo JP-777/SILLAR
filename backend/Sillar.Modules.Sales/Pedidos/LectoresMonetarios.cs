@@ -42,10 +42,10 @@ internal static class AgregadosMonetarios
     /// <b>Ningún escritor acreditado, de ningún origen.</b>
     /// </summary>
     /// <remarks>
-    /// No es pesimismo: M03 no tiene hoy ninguna operación que cree un
-    /// <c>OrderPayment</c>, ni del personal ni de un proveedor. Las filas que haya
-    /// llegaron por otro camino y no prueban cobertura. Acreditar un origen es cambiar
-    /// esta lista, con la fecha desde la que el escritor está en servicio, cuando exista.
+    /// M03 ya registra pagos manuales del personal. Aún no se persiste una fecha de
+    /// cobertura completa por instalación: tener un escritor no demuestra desde cuándo
+    /// se registraron todos los pagos. Los reportes muestran las filas observadas sin
+    /// afirmar cobertura completa. La acreditación temporal queda pendiente.
     /// </remarks>
     public static readonly AcreditacionDeEscritor[] Acreditaciones =
         PaymentSource.All.Select(origen => new AcreditacionDeEscritor(origen, null)).ToArray();

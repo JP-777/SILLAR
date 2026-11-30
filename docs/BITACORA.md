@@ -1,12 +1,12 @@
 # Bitácora de SILLAR
 
 **Fecha de creación:** 14 de agosto de 2026, 23:25:09 -05:00 (America/Lima).
-**Última verificación de esta continuación:** 2026-11-29 17:45 -05:00 (America/Lima).
-**Commit verificado:** `8a3481f402460bb32c887b3d203cb2100ee8fc36` (octava corrida).
+**Última verificación de esta continuación:** 2026-11-30 00:20 -05:00 (America/Lima).
+**Commit de base:** `e938535` más cambios locales del MVP. Última puerta completa intentada: `8a3481f402460bb32c887b3d203cb2100ee8fc36` (octava corrida).
 
 ## Continuación: cierre único de SILLAR WEB — 26 de noviembre de 2026
 
-**Estado actual: EN TRABAJO. Desde el 29/11 se prioriza el MVP funcional y visible por instrucción de JP; certificación completa aplazada. Sin 6/6.** Las dos primeras corridas pasaron 1–4
+**Estado actual: MVP implementado y ejecutable localmente; recorridos funcionales comprobados por API. Revisión visual pendiente por bloqueo del navegador. Desde el 29/11 la certificación completa está aplazada por instrucción de JP. Sin 6/6.** Las dos primeras corridas pasaron 1–4
 y fallaron en 5. La tercera pasó 1–3 y falló por conexión en 4. La cuarta pasó 1–4 y falló en 5 por una expectativa de migraciones desactualizada. La quinta pasó 1–5 y ejecutó E2E, que falló y fue interrumpida; no hay 6/6. La sexta se detuvo en etapa 1 por F4 y la séptima por tipos del formulario; ambos errores se corrigieron después. La octava pasó 1–5 y terminó E2E con 198 aprobadas y una fallida, sin omitidas. Los cierres
 históricos que siguen más abajo corresponden a sus árboles y fechas; no se
 transfieren al conjunto pendiente de integrar. No se afirma 6/6 ni se sustituye
@@ -18,6 +18,36 @@ aplazado y excluido del árbol integrado: Yape manual en M03 cubre v1. No fusion
 ni rebasar `main`. Se permiten commits y empujes de la rama de trabajo. El encargo
 del 26/11 sustituye las antiguas restricciones de aprobación por etapas de
 `CLAUDE.md`; las decisiones reversibles se toman y se registran.
+
+### 2026-11-30 00:20 -05:00 · recorridos integrados completos y empaquetado del MVP
+
+- **Artefacto:** `e938535` más cambios que se guardan en la rama `trabajo/cierre-web-20261126`. Main sigue en `58bb93a6f3021490a14c9144afd31fc7c02458a0`. La base de demostración y su configuración son locales; no entran en el commit.
+- **Observado:** alta del cliente, envío al capturador SMTP y verificación real del enlace; carrito de PEN 25; pedido, aviso del cliente, pago manual del personal, preparación, listo y entregado. El aviso no creó un pago. Servicio publicado, orden ligada al cliente, asignación, nota interna y prioridad, avance hasta listo y lectura desde el portal sin revelar la nota interna. B2B recibió solicitud de volumen, generó cotización de PEN 300 y la expuso al cliente correspondiente. El portal reunió su pedido y su trabajo. M10 leyó pedidos, valores y pagos y exportó CSV con identificador de auditoría. Registros `mvp-negocio.log` y `mvp-modulos.log` bajo `tmp/cierre-web/`.
+- **Montaje funcional observado:** Asistente y Campaña Escolar se apagaron por la operación real; sus rutas devolvieron 404 y el catálogo siguió disponible. Se reactivaron conservando artículos, temporada y solicitudes. La retirada física del esquema no se ejecutó sobre la demostración. Sus scripts usan objetos explícitos y RESTRICT, dentro de una transacción, para no eliminar relaciones ni vistas ajenas.
+- **Compilación:** backend final aprobado, cero advertencias y errores. Frontend final aprobado, incluidos tipos; conserva el aviso de tamaño de paquete (652,79 kB sin comprimir, 183,49 kB gzip). HTML y archivos de la tienda respondieron 200. No se ejecutó una nueva puerta de seis etapas; no se atribuye 6/6 a este MVP.
+- **Últimos ajustes:** estilos compartidos movidos a `frontend/src/shared/ui/editorial.css` para que M18 no importe otro módulo; colores ligados al tema existente, aviso ante permisos revocados y actualización de la bandeja. Enlaces privados generados con 32 bytes aleatorios; colegio/grado opcionales admiten ausencia y el reintento contrasta ambos. Se corrigió una descripción de creación documental usando el primer commit real. La primera operación de mover el CSS falló sin cambiar archivos; se aplicó después por el entorno del host.
+- **Decisiones conservadas:** Asistente editorial local; M18 texto genérico con producto opcional; Yape manual; recojo en tienda; sin inventario; sin proveedor de IA o pagos nuevo. Sin paquetes externos añadidos. Composición candidata anterior del Asistente conservada fuera del flujo. No se descartaron nuevas ramas rescatadas en esta continuación; su clasificación exhaustiva se aplaza.
+- **Disponibilidad:** servidores locales preparados para arrancar en segundo plano; scripts y credenciales ignorados por Git, con puertos limitados a loopback. Catálogo, campaña, preguntas, pedidos, trabajo y cotización de muestra permanecen disponibles. Ningún dato corresponde a una compra ni a una persona real.
+- **Límites y pendientes explícitos:** el navegador bloqueó la adquisición de la pestaña local, por lo que no se afirma una inspección visual de las pantallas nuevas. Certificación canónica, acreditación temporal de cobertura total de pagos y clasificación restante de rescates quedan para la fase posterior solicitada por JP. M11 sigue aplazado, ERP fuera. No hay preguntas de producto que impidan usar el MVP.
+
+### 2026-11-30 00:12 -05:00 · recorridos persistentes del MVP y preparación de la tienda
+
+- **Artefacto:** `e938535` más cambios locales de Asistente, Campaña Escolar y composición WEB. Main intacto. Se continúa con el mandato funcional de JP, sin ejecutar una puerta canónica nueva.
+- **Observado por HTTP contra la aplicación real:** trece módulos activos contando CORE; M11 no está incluido. Asistente guarda borrador privado, publica, responde, retira y republica conservando contenido. Campaña Escolar publica temporada, recibe una lista una sola vez ante reintento, cotiza PEN 26,10 con descuento del 10 %, acepta por enlace privado y pasa por lista para recoger hasta entregada. Los datos permanecen en la base separada de demostración. Registro local `tmp/cierre-web/mvp-recorridos.log`, salida 0.
+- **Instalación observada:** el instalador real aplicó todos los esquemas. La activación inicial quedó esperando porque el arranque de desarrollo no reiniciaba tras activar; se habilitó el reinicio únicamente en el supervisor local. En esta continuación los procesos habían terminado: mi primer comentario tomó el registro de arranque histórico como estado actual. La petición devolvió conexión rechazada; corregí esa interpretación, arranqué ambos procesos y solo entonces repetí el recorrido con éxito.
+- **Bloqueo visual:** el control del navegador rechazó adquirir la pestaña local por su política de URL. No se eludió ni se sustituyó por otro motor de navegador. Los resultados anteriores son de API y persistencia, no una comprobación visual. Queda pendiente observar las pantallas nuevas en navegador.
+- **Demostración tangible:** se reutilizó el cargador existente por API: cuatro marcas, nueve categorías y veinte productos ficticios con variantes e imágenes de muestra. Se preparó un capturador SMTP local, limitado a loopback, sin envío a terceros ni datos reales. Su primera prueba detectó la variable SMTP ausente; se generó una credencial exclusivamente local y se preparó el reinicio. La configuración y las credenciales están ignoradas por Git.
+- **Código/documentación:** se corrigieron comentarios obsoletos en AssistantModule, navegación y LectoresMonetarios. El pago manual existe; lo pendiente en reportes es acreditar desde qué fecha su cobertura es completa. No se inventa esa fecha. No se añadieron paquetes; Mailpit reutiliza la imagen de desarrollo ya existente.
+- **Sin comprobar aún:** compra completa en esta instancia, correo tras el reinicio, recorridos de servicios/portal/reportes y pantallas nuevas. Certificación integral aplazada por JP; no hay 6/6.
+
+### 2026-11-29 18:26 -05:00 · Asistente y Campaña Escolar implementados para el MVP
+
+- **Base:** `e938535`, avisos guardados y empujados a la rama de trabajo; main intacto. Nuevos cambios todavía locales.
+- **Asistente:** pantallas públicas y panel, borradores/publicación/retirada, preguntas exactas y sugerencias, sin proveedor externo. Se reutiliza la persistencia editorial y se añade historia de autoría. Se conecta la identidad real del host y la autoridad CORE por operación; se retira assistant de cuarentena. Se descarta activar la composición candidata que siempre deniega y carece de lectura administrativa: se conserva su código, fuera del recorrido MVP. Las fuentes públicas son páginas de la propia tienda.
+- **Campaña Escolar:** módulo nuevo, temporadas/ofertas, listas genéricas, selección opcional de catálogo, presupuesto, aceptación por enlace privado y atención hasta entrega. La pregunta pendiente sobre líneas concretas o genéricas se resuelve a favor de texto genérico con asociación opcional, evitando obligar a crear productos para cada necesidad. Sin inventario ni cobro ni IA. Esquema local y migración EF generada, sin paquetes externos nuevos; referencias a proyectos propios ya presentes.
+- **Observado:** compilación backend del Asistente aprobada; migración M18 generada después de restaurar sus referencias; tipos frontend de ambos módulos aprobados. No se ejecutan suites exhaustivas por el mandato MVP. Instancia separada preparada para el recorrido funcional; configuración privada ignorada por Git, sin sustituir .env ni la base de desarrollo.
+- **Errores corregidos:** retirada textual de assistant eliminó también un argumento de una función histórica; compilación lo detectó y se repuso. El hook de permisos expone hasOperation, no has; corregido. El proyecto nuevo necesitaba restaurar referencias antes de generar la migración; se hizo. Ninguna de estas incidencias se presentó como verde.
+- **Pendiente inmediato:** arrancar y recorrer la instancia, completar los huecos visibles detectados, y registrar qué funciona. La puerta completa sigue aplazada, sin 6/6.
 
 ### 2026-11-29 18:12 -05:00 · JP cambia la prioridad: terminar el MVP funcional y visible
 

@@ -1,5 +1,12 @@
 # SILLAR — Roadmap Modular
 
+**Creación en Git:** 13 de agosto de 2026, 22:12:40 -05:00 (America/Lima), `f14518e`.
+**Última verificación del alcance vigente:** 2026-11-30 00:15 -05:00 (America/Lima), base `e938535` más cambios locales del MVP.
+
+**Mandato vigente desde el 29/11:** terminar un MVP funcional y visible; certificación integral posterior. La rama de trabajo reúne CORE y los doce módulos WEB no aplazados: catálogo, contenido, ventas, clientes, vitrina de servicios, órdenes de servicio, seguimiento, B2B, portal, reportes, asistente y campaña escolar. M11 sigue aplazado y excluido, ERP fuera de alcance, main intacto. Los cierres históricos y su evidencia se conservan abajo; no constituyen una puerta 6/6 del MVP.
+
+**Alcance de los módulos nuevos:** M12 ofrece ayuda editorial con borradores, publicación y consultas sobre respuestas publicadas; no consume un proveedor de IA. M18 recibe listas escritas, aplica ofertas de temporada y permite cotizar, aceptar y atender hasta entrega. Ambas decisiones se documentan en sus SPEC y BITACORA.md. La comprobación visual de estas pantallas está pendiente por bloqueo del control del navegador; los recorridos por API y persistencia sí se ejecutaron.
+
 **Última modificación:** 2026-10-06 — America/Lima (filas de M03 y M07: CERRADO)
 **Última verificación parcial:** 2026-10-06 — America/Lima (filas de M03, M05a y M07, contra su evidencia integrada y contra `main`)
 **Commit de código verificado:** `d26f28a0439a9ac72dbedcc097dd8731b37a27c9`
