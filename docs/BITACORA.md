@@ -6,6 +6,14 @@
 
 ## Continuación: cierre único de SILLAR WEB — 26 de noviembre de 2026
 
+### 2026-11-30 12:58 -05:00 · JP mueve M18 al final y aclara la entrega de la revisión
+
+- **Decisión de JP:** primero integrar la revisión, certificar la puerta, inventariar el rescate y capturar las pantallas; después cerrar M18. Los trabajos de M18 se conservan íntegros en `4a6fd450441f086a5237c37283195fceff579fa1` y en `trabajo/m18-pendiente-20261130`. Ya estaban guardados y publicados antes del cambio de prioridad.
+- **Acción reversible:** se retira de esta línea el cambio de `4a6fd45`, conservando todas sus anotaciones. Se recuperará al llegar a M18. Por tanto, la primera puerta del nuevo orden no acreditará el cierre de M18. Sí existen sus trece pruebas y once controles observados en el commit aparcado; no se borra esa evidencia ni se afirma que nunca se hicieron.
+- **Ciclo interrumpido por prioridad, no defecto de producto:** `m18-ciclo-01.log` llegó a instalar CORE y se interrumpió mediante SIGINT al runner propio. El arnés retiró su contenedor, volumen y red. Ninguna prueba E2E llegó a ejecutarse; salida 1, sin acreditación del ciclo.
+- **Revisión:** el líder técnico no tiene escritura en GitHub; los tres commits llegan por bundle, no por pull. La búsqueda en Descargas/Downloads del anfitrión no encontró todavía `revision-lider-20261130.bundle`; se solicitó la ubicación exacta. Antes de importar se contrastará SHA-256 `0cae7f56930e990cf262432365993561a04c2bd31b912d6bce8b4b6b2b428eb2`.
+- **Error de entorno propio:** el primer push usó el Git del contenedor, sin su ayudante de credenciales. Se repitió con Git del anfitrión y se confirmó `c15320c..4a6fd45` en la rama de trabajo. No se imprimieron ni copiaron credenciales.
+
 ### 2026-11-30 12:54 -05:00 · M18: trece pruebas y once controles negativos observados
 
 - **Árbol:** `c15320c` más los cambios M18 de esta continuación. Se añadieron `SchoolCampaign.Tests`, historial y migración de campaña, retirada de la nueva tabla y paridad de migraciones/licencia en ambos arneses. Sin paquetes externos nuevos: el proyecto reutiliza las dependencias de pruebas ya versionadas.

@@ -89,8 +89,6 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Sillar.Host.AssistantBridge
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Sillar.Modules.SchoolCampaign", "Sillar.Modules.SchoolCampaign\Sillar.Modules.SchoolCampaign.csproj", "{40F54D88-A19F-4884-8E70-FF432CE969CF}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Sillar.Modules.SchoolCampaign.Tests", "Sillar.Modules.SchoolCampaign.Tests\Sillar.Modules.SchoolCampaign.Tests.csproj", "{97806440-D82F-4594-B3AD-FFF8ACC97C9C}"
-EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -617,18 +615,6 @@ Global
 		{40F54D88-A19F-4884-8E70-FF432CE969CF}.Release|x64.Build.0 = Release|Any CPU
 		{40F54D88-A19F-4884-8E70-FF432CE969CF}.Release|x86.ActiveCfg = Release|Any CPU
 		{40F54D88-A19F-4884-8E70-FF432CE969CF}.Release|x86.Build.0 = Release|Any CPU
-		{97806440-D82F-4594-B3AD-FFF8ACC97C9C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{97806440-D82F-4594-B3AD-FFF8ACC97C9C}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{97806440-D82F-4594-B3AD-FFF8ACC97C9C}.Debug|x64.ActiveCfg = Debug|Any CPU
-		{97806440-D82F-4594-B3AD-FFF8ACC97C9C}.Debug|x64.Build.0 = Debug|Any CPU
-		{97806440-D82F-4594-B3AD-FFF8ACC97C9C}.Debug|x86.ActiveCfg = Debug|Any CPU
-		{97806440-D82F-4594-B3AD-FFF8ACC97C9C}.Debug|x86.Build.0 = Debug|Any CPU
-		{97806440-D82F-4594-B3AD-FFF8ACC97C9C}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{97806440-D82F-4594-B3AD-FFF8ACC97C9C}.Release|Any CPU.Build.0 = Release|Any CPU
-		{97806440-D82F-4594-B3AD-FFF8ACC97C9C}.Release|x64.ActiveCfg = Release|Any CPU
-		{97806440-D82F-4594-B3AD-FFF8ACC97C9C}.Release|x64.Build.0 = Release|Any CPU
-		{97806440-D82F-4594-B3AD-FFF8ACC97C9C}.Release|x86.ActiveCfg = Release|Any CPU
-		{97806440-D82F-4594-B3AD-FFF8ACC97C9C}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

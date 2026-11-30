@@ -8,7 +8,7 @@ DO $retirada$ BEGIN
   RAISE EXCEPTION 'Otro módulo conserva relaciones con este esquema.';
  END IF;
  -- Toda la operación es transaccional: una dependencia ajena revierte la baja.
- DROP TABLE IF EXISTS school_campaign.events, school_campaign.requests, school_campaign.season_changes,
+ DROP TABLE IF EXISTS school_campaign.events, school_campaign.requests,
    school_campaign.seasons, school_campaign.__migrations RESTRICT;
  DROP SCHEMA school_campaign RESTRICT;
 END $retirada$;
