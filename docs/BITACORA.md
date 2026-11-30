@@ -1,10 +1,31 @@
 # Bitácora de SILLAR
 
 **Fecha de creación:** 14 de agosto de 2026, 23:25:09 -05:00 (America/Lima).
-**Última verificación de esta continuación:** 2026-11-30 12:51 -05:00 (America/Lima), base `c15320c` más cambios locales de M18.
+**Última verificación de esta continuación:** 2026-11-30 13:03 -05:00 (America/Lima), commit `6a3412cf24ff19b9f234f7be3686ea2948153bba`.
 **Commit del MVP:** `e7650978ad0b1711c4a329659a03afd553c509e9`. Última puerta completa intentada: `8a3481f402460bb32c887b3d203cb2100ee8fc36` (octava corrida).
 
 ## Continuación: cierre único de SILLAR WEB — 26 de noviembre de 2026
+
+**Estado actual: MVP implementado; certificación reanudada por JP el 30/11. Los cambios de cierre M18 están conservados en `4a6fd45` y apartados de esta línea por el nuevo orden de JP; el primer 6/6 no certificará M18. El ciclo físico, la puerta completa, el inventario y las capturas siguen pendientes. Sin 6/6.** Las dos primeras corridas pasaron 1–4
+y fallaron en 5. La tercera pasó 1–3 y falló por conexión en 4. La cuarta pasó 1–4 y falló en 5 por una expectativa de migraciones desactualizada. La quinta pasó 1–5 y ejecutó E2E, que falló y fue interrumpida; no hay 6/6. La sexta se detuvo en etapa 1 por F4 y la séptima por tipos del formulario; ambos errores se corrigieron después. La octava pasó 1–5 y terminó E2E con 198 aprobadas y una fallida, sin omitidas. Los cierres
+históricos que siguen más abajo corresponden a sus árboles y fechas; no se
+transfieren al conjunto pendiente de integrar. No se afirma 6/6 ni se sustituye
+«sin comprobar» por cero fallos.
+
+**Mandato vigente de JP:** un solo ejecutor y una rama de integración; terminar
+SILLAR WEB y entregar esta bitácora completa. ERP fuera de alcance. M11 Pagos
+aplazado y excluido del árbol integrado: Yape manual en M03 cubre v1. No fusionar
+ni rebasar `main`. Se permiten commits y empujes de la rama de trabajo. El encargo
+del 26/11 sustituye las antiguas restricciones de aprobación por etapas de
+`CLAUDE.md`; las decisiones reversibles se toman y se registran.
+
+### 2026-11-30 13:03 -05:00 · revisión integrada y comprobada
+
+- **Observado:** bundle encontrado en Downloads después de la descarga de JP. SHA-256 idéntico al anunciado y `git bundle verify` correcto; importados `7cdf686`, `5262984` y `9348204`. Leída íntegra la entrada del líder técnico de las 00:46.
+- **Integración:** merge en la rama de trabajo, commit `6a3412cf24ff19b9f234f7be3686ea2948153bba`; main intacto. Git combinó la bitácora sin conflicto. Se conservan literalmente las entradas del líder y de esta continuación, ordenadas por fecha; el resumen se coloca por delante.
+- **Verificado sobre ese commit:** `test:audit-vocabulary` 15/15, `test:services` 7/7 y `test:fronteras` 34/34, cero omitidas. La barrera real inspeccionó 264 archivos y 1189 imports sin violaciones. No se repitió ni se deshizo ninguna corrección del líder.
+- **Siguiente puerta:** se ejecutará completa sobre el HEAD integrado y limpio. M18 permanece en su estado MVP en esta línea; su cierre y su evidencia están aparcados en la rama indicada, pendientes de reintegrar al final del orden de JP.
+- **Inventario preliminar durante la espera:** las 164 referencias se localizaron; 92 puntas son ancestros de la integración y 72 referencias requieren contraste. Se distinguieron snapshots que solo eliminaban masivamente archivos, piezas de diseño y cambios M11. Es lectura preparatoria, no todavía el inventario cerrado.
 
 ### 2026-11-30 12:58 -05:00 · JP mueve M18 al final y aclara la entrega de la revisión
 
@@ -29,19 +50,6 @@
 - **Obstáculo observado:** `git pull --ff-only` y la consulta de la rama remota siguen devolviendo `c15320c`; `9348204` no existe localmente. Se pidió la publicación o ubicación de los tres commits de revisión. No se afirma haber leído una entrada que aún no está disponible ni se reproducen sus correcciones. Se continúa M18, independiente de esos archivos.
 - **Decisión leída en código:** `IAuditWriter` no admite una transacción externa; `Core/Auditing/AuditWriter.cs` guarda en `CoreDbContext`. M18 incorpora `season_changes` en su propio contexto: fotografía anterior/posterior, versión, fecha y atribución humana congelada, en el mismo guardado y transacción de la campaña. No se añade un tipo a la auditoría central ni una dependencia externa.
 - **Trabajo en curso:** modelo y servicio M18, migración, retirada explícita, proyecto de pruebas físicas. La puerta incorporará las migraciones de Assistant y SchoolCampaign, ausentes de su etapa 4. Todavía no hay nueva corrida ni se atribuye certificación a estos cambios.
-
-**Estado actual: MVP implementado; certificación reanudada por JP el 30/11. M18 incorpora historial transaccional y trece pruebas físicas verdes; controles negativos en ejecución. El ciclo físico, la puerta completa, el inventario y las capturas siguen pendientes. Sin 6/6.** Las dos primeras corridas pasaron 1–4
-y fallaron en 5. La tercera pasó 1–3 y falló por conexión en 4. La cuarta pasó 1–4 y falló en 5 por una expectativa de migraciones desactualizada. La quinta pasó 1–5 y ejecutó E2E, que falló y fue interrumpida; no hay 6/6. La sexta se detuvo en etapa 1 por F4 y la séptima por tipos del formulario; ambos errores se corrigieron después. La octava pasó 1–5 y terminó E2E con 198 aprobadas y una fallida, sin omitidas. Los cierres
-históricos que siguen más abajo corresponden a sus árboles y fechas; no se
-transfieren al conjunto pendiente de integrar. No se afirma 6/6 ni se sustituye
-«sin comprobar» por cero fallos.
-
-**Mandato vigente de JP:** un solo ejecutor y una rama de integración; terminar
-SILLAR WEB y entregar esta bitácora completa. ERP fuera de alcance. M11 Pagos
-aplazado y excluido del árbol integrado: Yape manual en M03 cubre v1. No fusionar
-ni rebasar `main`. Se permiten commits y empujes de la rama de trabajo. El encargo
-del 26/11 sustituye las antiguas restricciones de aprobación por etapas de
-`CLAUDE.md`; las decisiones reversibles se toman y se registran.
 
 ### 2026-11-30 00:46 -05:00 · revisión del líder técnico sobre `c15320c`
 
