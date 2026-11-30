@@ -19,3 +19,5 @@ export const serviceOrdersAdminRoutes = <Route element={<RequireRole minimum="ed
   <Route path="ordenes-servicio/nueva" element={<ServiceOrderCreatePage />} />
   <Route path="ordenes-servicio/:id" element={<ServiceOrderDetailPage />} />
 </Route>;
+
+export { serviceOrdersAuditEntityVocabulary } from './auditEntityVocabulary';

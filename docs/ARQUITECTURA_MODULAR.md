@@ -6,8 +6,8 @@
 **Estado:** Aprobado como base de desarrollo
 
 **Fecha de creación:** 13 de agosto de 2026, 22:12:40 -05:00 (primer commit del documento).
-**Última verificación:** 26 de noviembre de 2026 (America/Lima).
-**Commit contrastado:** `5799bd7dd5b9b56099b182d5b82aeb980be6724c`.
+**Última verificación:** 30 de noviembre de 2026, 00:46 -05:00 (America/Lima) — fila de M18, contra `SchoolCampaignModule.cs:13` (dependencias duras `core` y `catalog`, ninguna blanda). El resto del documento se verificó el 26/11 contra `5799bd7dd5b9b56099b182d5b82aeb980be6724c`.
+**Commit contrastado:** `c15320c` (rama `trabajo/cierre-web-20261126`).
 
 La revisión de noviembre corrige las reglas de WEB indicadas abajo. La tabla
 incluye también módulos futuros de ERP, fuera del cierre WEB. El filtrado por
@@ -80,7 +80,7 @@ No es vendible ni desmontable. Es la base sobre la que se enchufa todo lo demás
 | **M16** | Sincronización entre nodos | `sync` | CORE | **ERP** |
 | **M17** | Sucursales | `branches` | CORE (dura) · M09, M13 (blandas) | **ERP** |
 | **M12** | Asistente conversacional | `assistant` | CORE (dura) | WEB |
-| **M18** | Campaña Escolar | `school_campaign` | M01 (dura) · M03, M04 | Fase 2 |
+| **M18** | Campaña Escolar | `school_campaign` | M01 (dura) | Fase 2 |
 
 > **Tres filas de esta tabla cambiaron el 24 de agosto de 2026, y el porqué no está aquí.**
 > Está razonado en `docs/modules/services/DECISIONES-PREVIAS-M05a.md` y en

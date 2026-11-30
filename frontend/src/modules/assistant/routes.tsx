@@ -39,3 +39,5 @@ export const assistantHome:HomeSection={moduleCode:'assistant',Component:HelpHom
 export const assistantNavigation:ModuleNavigation={moduleCode:'assistant',group:'Atención',items:[{to:'/admin/asistente',label:'Preguntas y respuestas',minimumRole:'editor',operation:'read'}]};
 export const assistantAdminRoutes=<Route element={<RequireModuleOperation module="assistant" operation="read"/>}><Route path="asistente" element={<HelpAdmin/>}/></Route>;
 export const assistantPublicRoutes=<><Route path="ayuda" element={<HelpPage/>}/><Route path="ayuda/:id" element={<HelpArticle/>}/></>;
+
+export { assistantAuditEntityVocabulary } from './auditEntityVocabulary';
