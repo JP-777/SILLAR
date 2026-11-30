@@ -20,11 +20,22 @@ public sealed class SchoolEvent {
  public string? AuthorName {get;set;} public int? AuthorLocalId {get;set;} public string? AuthorHomeNode {get;set;}
  public DateTimeOffset At {get;set;} public string Detail {get;set;}="";
 }
+public sealed class SeasonChange {
+ public Guid Id {get;set;} public Guid SeasonId {get;set;} public long Version {get;set;}
+ public string AuthorName {get;set;}=""; public int AuthorLocalId {get;set;} public string AuthorHomeNode {get;set;}="";
+ public DateTimeOffset At {get;set;} public string? BeforeJson {get;set;} public string AfterJson {get;set;}="";
+}
 public sealed class SchoolDbContext(DbContextOptions<SchoolDbContext> options):DbContext(options){
  public const string Schema="school_campaign"; public const string History="__migrations";
  public DbSet<Season> Seasons=>Set<Season>(); public DbSet<SchoolRequest> Requests=>Set<SchoolRequest>(); public DbSet<SchoolEvent> Events=>Set<SchoolEvent>();
+ public DbSet<SeasonChange> SeasonChanges=>Set<SeasonChange>();
  protected override void OnModelCreating(ModelBuilder b){
   b.HasDefaultSchema(Schema); b.Entity<Season>().ToTable("seasons"); b.Entity<SchoolRequest>().ToTable("requests"); b.Entity<SchoolEvent>().ToTable("events");
+  b.Entity<SeasonChange>().ToTable("season_changes", t=>t.HasCheckConstraint("ck_season_changes_author", "author_local_id > 0 AND btrim(author_name) <> '' AND btrim(author_home_node) <> ''"));
+  b.Entity<SeasonChange>().HasOne<Season>().WithMany().HasForeignKey(x=>x.SeasonId).OnDelete(DeleteBehavior.Restrict);
+  b.Entity<SeasonChange>().HasIndex(x=>new{x.SeasonId,x.Version}).IsUnique();
+  b.Entity<SeasonChange>().Property(x=>x.BeforeJson).HasColumnType("jsonb");
+  b.Entity<SeasonChange>().Property(x=>x.AfterJson).HasColumnType("jsonb");
   b.Entity<Season>().Property(x=>x.Version).IsConcurrencyToken(); b.Entity<SchoolRequest>().Property(x=>x.Version).IsConcurrencyToken();
   b.Entity<Season>().Property(x=>x.DiscountPercent).HasPrecision(5,2); b.Entity<SchoolRequest>().Property(x=>x.DiscountPercent).HasPrecision(5,2);
   b.Entity<SchoolRequest>().Property(x=>x.Total).HasPrecision(14,2); b.Entity<SchoolRequest>().Property(x=>x.LinesJson).HasColumnType("jsonb");

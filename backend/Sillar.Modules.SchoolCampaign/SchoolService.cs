@@ -24,8 +24,11 @@ public sealed class SchoolService(SchoolDbContext db,IModuleAuthorization auth,I
  public async Task SaveSeasonAsync(Guid id,SeasonInput input,CancellationToken ct){await Author("configure",ct);input=input with{Description=input.Description??""};Demand(id!=Guid.Empty&&!string.IsNullOrWhiteSpace(input.Title)&&input.Title.Length<=150&&input.Description.Length<=4000&&input.StartsOn<=input.EndsOn&&input.DiscountPercent>=0&&input.DiscountPercent<=100&&decimal.Round(input.DiscountPercent,2)==input.DiscountPercent,"Revisa el nombre, las fechas y el descuento (0 a 100 %).");
   await using var tx=await db.Database.BeginTransactionAsync(IsolationLevel.ReadCommitted,ct);
   var season=await db.Seasons.FromSqlInterpolated($"SELECT * FROM school_campaign.seasons WHERE id={id} FOR UPDATE").SingleOrDefaultAsync(ct);
-  await Author("configure",ct);if(season is null){Demand(input.ExpectedVersion==0,"La campaña no existe.",404);season=new(){Id=id};db.Seasons.Add(season);}Demand(season.Version==input.ExpectedVersion,"La campaña cambió. Actualiza antes de guardar.",409);
+  var actor=await Author("configure",ct);
+  var before=season is null?null:JsonSerializer.Serialize(season);
+  if(season is null){Demand(input.ExpectedVersion==0,"La campaña no existe.",404);season=new(){Id=id};db.Seasons.Add(season);}Demand(season.Version==input.ExpectedVersion,"La campaña cambió. Actualiza antes de guardar.",409);
   season.Title=input.Title.Trim();season.Description=input.Description.Trim();season.StartsOn=input.StartsOn;season.EndsOn=input.EndsOn;season.DiscountPercent=input.DiscountPercent;season.Published=input.Published;season.Version++;
+  db.SeasonChanges.Add(new(){Id=Guid.CreateVersion7(),SeasonId=id,Version=season.Version,AuthorName=actor.DisplayName,AuthorLocalId=actor.LocalId,AuthorHomeNode=actor.HomeNode,At=clock.GetUtcNow(),BeforeJson=before,AfterJson=JsonSerializer.Serialize(season)});
   await db.SaveChangesAsync(ct);await tx.CommitAsync(ct);
  }
  public async Task<object> SubmitAsync(RequestInput input,CancellationToken ct){

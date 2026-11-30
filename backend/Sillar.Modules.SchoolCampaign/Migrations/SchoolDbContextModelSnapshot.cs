@@ -220,6 +220,59 @@ namespace Sillar.Modules.SchoolCampaign.Migrations
                     b.ToTable("seasons", "school_campaign");
                 });
 
+            modelBuilder.Entity("Sillar.Modules.SchoolCampaign.SeasonChange", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("AfterJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("after_json");
+
+                    b.Property<DateTimeOffset>("At")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("at");
+
+                    b.Property<string>("AuthorHomeNode")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("author_home_node");
+
+                    b.Property<int>("AuthorLocalId")
+                        .HasColumnType("integer")
+                        .HasColumnName("author_local_id");
+
+                    b.Property<string>("AuthorName")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("author_name");
+
+                    b.Property<string>("BeforeJson")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("before_json");
+
+                    b.Property<Guid>("SeasonId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("season_id");
+
+                    b.Property<long>("Version")
+                        .HasColumnType("bigint")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SeasonId", "Version")
+                        .IsUnique();
+
+                    b.ToTable("season_changes", "school_campaign", t =>
+                        {
+                            t.HasCheckConstraint("ck_season_changes_author", "author_local_id > 0 AND btrim(author_name) <> '' AND btrim(author_home_node) <> ''");
+                        });
+                });
+
             modelBuilder.Entity("Sillar.Modules.SchoolCampaign.SchoolEvent", b =>
                 {
                     b.HasOne("Sillar.Modules.SchoolCampaign.SchoolRequest", null)
@@ -230,6 +283,15 @@ namespace Sillar.Modules.SchoolCampaign.Migrations
                 });
 
             modelBuilder.Entity("Sillar.Modules.SchoolCampaign.SchoolRequest", b =>
+                {
+                    b.HasOne("Sillar.Modules.SchoolCampaign.Season", null)
+                        .WithMany()
+                        .HasForeignKey("SeasonId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Sillar.Modules.SchoolCampaign.SeasonChange", b =>
                 {
                     b.HasOne("Sillar.Modules.SchoolCampaign.Season", null)
                         .WithMany()

@@ -1,12 +1,28 @@
 # Bitácora de SILLAR
 
 **Fecha de creación:** 14 de agosto de 2026, 23:25:09 -05:00 (America/Lima).
-**Última verificación de esta continuación:** 2026-11-30 00:22 -05:00 (America/Lima).
+**Última verificación de esta continuación:** 2026-11-30 12:51 -05:00 (America/Lima), base `c15320c` más cambios locales de M18.
 **Commit del MVP:** `e7650978ad0b1711c4a329659a03afd553c509e9`. Última puerta completa intentada: `8a3481f402460bb32c887b3d203cb2100ee8fc36` (octava corrida).
 
 ## Continuación: cierre único de SILLAR WEB — 26 de noviembre de 2026
 
-**Estado actual: MVP implementado y ejecutable localmente; recorridos funcionales comprobados por API. Revisión visual pendiente por bloqueo del navegador. Desde el 29/11 la certificación completa está aplazada por instrucción de JP. Sin 6/6.** Las dos primeras corridas pasaron 1–4
+### 2026-11-30 12:54 -05:00 · M18: trece pruebas y once controles negativos observados
+
+- **Árbol:** `c15320c` más los cambios M18 de esta continuación. Se añadieron `SchoolCampaign.Tests`, historial y migración de campaña, retirada de la nueva tabla y paridad de migraciones/licencia en ambos arneses. Sin paquetes externos nuevos: el proyecto reutiliza las dependencias de pruebas ya versionadas.
+- **Observado:** trece pruebas aprobadas contra PostgreSQL real, cero fallidas y cero omitidas. Cada ejecución crea y retira una base propia. Se ejecutan los nueve métodos públicos del servicio; catálogo real, autoridades controladas de permiso y moneda. El CHECK real del historial rechaza una atribución incompleta y se comprobó que el descuento y su versión no cambian.
+- **Controles deliberados:** once alteraciones del servicio produjeron rojo de prueba, no de compilación: descuento, versión, historial, reintento, publicación/fechas, permiso de bandeja, privacidad de contacto, permiso de catálogo, cálculo de cotización, estados y clave privada ajena. Fuente restaurada y suite completa nuevamente verde. Evidencia: `docs/modules/school-campaign/evidencias/PERSISTENCIA-Y-CONTROLES-20261130.txt`; reproducción: `scripts/probar-m18-mutaciones.mjs`.
+- **Preparado, no acreditado aún:** ciclo E2E M18 con guardas de módulo activo/referencia externa, retirada física, rechazo de activación sin esquema y reinstalación; capturas reales de siete pantallas a 390/1440 px y en ambos temas. Los tipos del arnés pasaron. Ningún resultado se atribuye todavía al ciclo ni a la puerta completa.
+- **Error propio de búsqueda:** un patrón con comodines intermedios en `for-each-ref` devolvió cero referencias. La consulta remota y el prefijo exacto confirmaron las 164; no eran referencias perdidas. El inventario todavía no está clasificado. La rama de revisión continúa publicada en `c15320c`, sin `9348204`.
+- **Cambios visibles/precios/cobros:** ninguno en el producto en este punto; solo textos ficticios de las pruebas. El descuento conserva sus reglas y ahora deja rastro. No se añadieron dependencias ni se tocó main.
+
+### 2026-11-30 12:40 -05:00 · reanudación de la certificación y trazabilidad de M18
+
+- **Base observada:** `c15320cfd0297786155705499af8085e77efa14e`. JP vuelve a exigir la puerta completa, inventario del rescate y revisión visual por el arnés Playwright. El aplazamiento del 29/11 deja de estar vigente.
+- **Obstáculo observado:** `git pull --ff-only` y la consulta de la rama remota siguen devolviendo `c15320c`; `9348204` no existe localmente. Se pidió la publicación o ubicación de los tres commits de revisión. No se afirma haber leído una entrada que aún no está disponible ni se reproducen sus correcciones. Se continúa M18, independiente de esos archivos.
+- **Decisión leída en código:** `IAuditWriter` no admite una transacción externa; `Core/Auditing/AuditWriter.cs` guarda en `CoreDbContext`. M18 incorpora `season_changes` en su propio contexto: fotografía anterior/posterior, versión, fecha y atribución humana congelada, en el mismo guardado y transacción de la campaña. No se añade un tipo a la auditoría central ni una dependencia externa.
+- **Trabajo en curso:** modelo y servicio M18, migración, retirada explícita, proyecto de pruebas físicas. La puerta incorporará las migraciones de Assistant y SchoolCampaign, ausentes de su etapa 4. Todavía no hay nueva corrida ni se atribuye certificación a estos cambios.
+
+**Estado actual: MVP implementado; certificación reanudada por JP el 30/11. M18 incorpora historial transaccional y trece pruebas físicas verdes; controles negativos en ejecución. El ciclo físico, la puerta completa, el inventario y las capturas siguen pendientes. Sin 6/6.** Las dos primeras corridas pasaron 1–4
 y fallaron en 5. La tercera pasó 1–3 y falló por conexión en 4. La cuarta pasó 1–4 y falló en 5 por una expectativa de migraciones desactualizada. La quinta pasó 1–5 y ejecutó E2E, que falló y fue interrumpida; no hay 6/6. La sexta se detuvo en etapa 1 por F4 y la séptima por tipos del formulario; ambos errores se corrigieron después. La octava pasó 1–5 y terminó E2E con 198 aprobadas y una fallida, sin omitidas. Los cierres
 históricos que siguen más abajo corresponden a sus árboles y fechas; no se
 transfieren al conjunto pendiente de integrar. No se afirma 6/6 ni se sustituye

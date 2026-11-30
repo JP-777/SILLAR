@@ -79,6 +79,8 @@ export async function migrate(): Promise<void> {
   // M08: historial local de instalación, sin tablas de negocio.
   await applyMigrations('Sillar.Modules.Portal');
   await applyMigrations('Sillar.Modules.Reports');
+  await applyMigrations('Sillar.Modules.Assistant');
+  await applyMigrations('Sillar.Modules.SchoolCampaign');
 }
 
 /** Los seeds del producto. Ninguno lleva datos de negocio (SPEC de M01 §6.9, de M02 §6.6). */

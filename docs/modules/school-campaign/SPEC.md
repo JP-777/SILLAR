@@ -20,6 +20,14 @@ CORE controla `read`, `manage` y `configure`. Las acciones del personal guardan 
 
 Migración `20261129232328_CampanaEscolarInicial`: temporadas, solicitudes y eventos. Referencias internas restringidas; identificación y reintentos únicos. Módulo descubierto por el host, migrado por el instalador y montado solo si tiene licencia y está activo. La retirada tiene script propio y exige desactivación.
 
+## Trazabilidad de campañas — continuación del 30/11
+
+La migración `20261130174229_HistorialDeCampanas` añade `season_changes`. Cada creación o cambio conserva la fotografía anterior (nula al crear), la posterior, la versión resultante, el instante y el trío humano completo. Comparte el contexto y la transacción del cambio: si falla el historial, no se cambia la campaña. El historial no referencia cuentas administrativas ni cambia al editar sus nombres. Las campañas anteriores a esta migración no reciben una autoría inventada; su primer cambio posterior captura el estado anterior conocido.
+
+Se utiliza historial local porque el contrato público de auditoría CORE no recibe la transacción del módulo. No se publica un nuevo tipo de entidad en la auditoría central. La retirada explícita incluye este historial y conserva la prohibición de retirar un módulo activo o con referencias externas.
+
+La certificación vuelve a ser obligatoria por el encargo del 30/11. Las primeras trece pruebas de `SchoolCampaign.Tests` se ejecutaron contra PostgreSQL real con base propia y retirada automática, sin omisiones. Las autoridades de permiso y moneda son dobles controlados en estas pruebas; el catálogo es su implementación real. La composición HTTP con CORE corresponde al ciclo E2E. Los controles negativos y el ciclo físico están en ejecución/preparación: no se acredita aún su cierre ni una puerta 6/6.
+
 ## Estado y límites
 
 Implementación de backend y frontend compilada. Observado por API: temporada publicada, recepción sin duplicado ante reintento, cotización con descuento y moneda, aceptación privada, lista para recoger y entrega. El recorrido visual sigue pendiente por bloqueo del control del navegador. El MVP recibe listas escritas; reconocimiento de fotografías, IA, inventario, pagos y conversión automática a pedido no forman parte de este recorrido. Certificación integral aplazada por JP el 29/11/2026.

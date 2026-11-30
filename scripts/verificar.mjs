@@ -2179,6 +2179,8 @@ const etapas = [
         // M08 conserva solo historial local, pero su instalación debe ser real.
         'Sillar.Modules.Portal',
         'Sillar.Modules.Reports',
+        'Sillar.Modules.Assistant',
+        'Sillar.Modules.SchoolCampaign',
       ];
       let salida = '';
       for (const modulo of modulos) {
