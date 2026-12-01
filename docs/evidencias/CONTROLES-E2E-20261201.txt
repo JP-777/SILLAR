@@ -1,0 +1,14 @@
+Fecha de creación: 2026-12-01 18:59 -05:00 (America/Lima).
+Última verificación: 2026-12-01 18:59 -05:00 (America/Lima).
+Commit base: 6174e9e4bd975fcb29d0c07cfda1927e82b643dc, más las correcciones descritas en BITACORA.
+
+Corrida focal: m08-sales-poblado-http, zz-instalacion, zz-z-m03-ciclo y zz-z-m04-ciclo.
+5 aprobadas, 1 fallo deliberado, cero omitidas, salida 1.
+El único fallo añade temporalmente P- al código recibido en la aserción de Portal.
+El formato exigido es año-correlativo completo. La prueba rechaza el prefijo antiguo.
+Se restauró la fuente corregida exacta antes del commit. No se alteró la respuesta productiva.
+Swagger con ejemplo PermissionRequest: aprobado.
+Retirada/restauración física de Catálogo y sus tres dependientes instalados: aprobada.
+Ciclos M03 y M04 después de esa restauración: aprobados.
+Esto no es una puerta 6/6; la puerta completa se ejecuta a continuación sobre el commit limpio.
+El cierre funcional M18 permanece aparcado aunque se incluya su esquema en ambos migradores.

@@ -174,7 +174,10 @@ test('Los scripts del catálogo son idempotentes', async () => {
 });
 
 test('El schema catalog se elimina sin llevarse nada de core, y M03 vuelve igual que lo dejó la instalación', async () => {
-  test.setTimeout(300_000);
+  // Trece proyectos migrados por el arnés: la focal observó 5,0 minutos con
+  // el límite anterior de cinco. Este margen cubre instalación y recuperación;
+  // no es un requisito de latencia del producto ni sustituye una aserción.
+  test.setTimeout(600_000);
 
   // Lo que CORE tiene antes de desinstalar M01. Si M01 se lleva algo de aquí,
   // la promesa de módulos desmontables no se sostiene.
@@ -184,23 +187,9 @@ test('El schema catalog se elimina sin llevarse nada de core, y M03 vuelve igual
 
   expect(Number(usuariosAntes), 'la base de prueba debería tener usuarios').toBeGreaterThan(0);
 
-  // =======================================================================
-  // DOS dependientes duros de M01, y los dos tienen que salir primero
-  //
-  // `catalog/99_drop.sql` lleva una guarda que se niega mientras otro módulo
-  // instalado dependa de él de forma dura, y en este árbol hay **dos**: `sales`
-  // (M03) y `b2b` (M07). Los dos están en el binario, así que la instalación los
-  // crea, y los dos declaran claves foráneas hacia `catalog`.
-  //
-  // Se retiran los dos por su propio mecanismo y vuelven con el mismo
-  // `migrate()` + `seed()` de abajo. **El rechazo de la guarda con cualquiera de
-  // ellos presente es el comportamiento correcto, no un fallo.**
-  //
-  // El orden entre `b2b` y `sales` es libre: ninguno declara claves foráneas
-  // hacia el otro —la dependencia de M03 sobre M07 es **blanda**, y una blanda
-  // no lleva FK—. Lo que no es libre es que los dos vayan antes de `catalog`.
-  // =======================================================================
-
+  // Los tres dependientes duros instalados salen antes de Catálogo:
+  // Sales, B2B y Campaña Escolar. La licencia o la desactivación no equivalen
+  // a retirar su esquema. Se conserva la guarda productiva sin excepciones.
   const salesAntes = await estadoDeSales();
 
   // **La preparación se comprueba, y es la guarda que sostiene toda la
@@ -221,105 +210,119 @@ test('El schema catalog se elimina sin llevarse nada de core, y M03 vuelve igual
     'sales no tiene historial de migraciones: sin él no se puede afirmar que se reaplicaron',
   ).not.toEqual([]);
 
-  // M03 primero, por su mecanismo soportado. Sin esto la guarda de M01 se
-  // niega, y con razón.
-  await psqlArchivo('/scripts/modules/sales/99_drop.sql');
+  const escolarAntes = await psql(`SELECT string_agg("MigrationId", ',' ORDER BY "MigrationId") FROM school_campaign.__migrations`);
+  expect(escolarAntes, 'M18 debe estar instalado antes de retirarlo').not.toBe('');
+  let restaurado = false;
+  try {
+    await psqlArchivo('/scripts/modules/school_campaign/99_drop.sql');
+    expect(await psql("SELECT count(*) FROM pg_namespace WHERE nspname='school_campaign'")).toBe('0');
 
-  expect(
-    (await estadoDeSales()).schema,
-    'sales sigue ahí después de soltarlo: la guarda de catalog se va a negar',
-  ).toBe('0');
+    // M03 primero, por su mecanismo soportado. Sin esto la guarda de M01 se
+    // niega, y con razón.
+    await psqlArchivo('/scripts/modules/sales/99_drop.sql');
+
+    expect(
+      (await estadoDeSales()).schema,
+      'sales sigue ahí después de soltarlo: la guarda de catalog se va a negar',
+    ).toBe('0');
 
 
-  // M07 también. Se comprueba que está antes de soltarlo: si no estuviera, el
-  // drop sería un no-op y la prueba seguiría como si lo hubiera retirado.
-  expect(
-    await psql("SELECT count(*) FROM information_schema.schemata WHERE schema_name = 'b2b'"),
-    'la instalación del arnés debería haber creado el schema b2b: M07 está en el binario',
-  ).toBe('1');
+    // M07 también. Se comprueba que está antes de soltarlo: si no estuviera, el
+    // drop sería un no-op y la prueba seguiría como si lo hubiera retirado.
+    expect(
+      await psql("SELECT count(*) FROM information_schema.schemata WHERE schema_name = 'b2b'"),
+      'la instalación del arnés debería haber creado el schema b2b: M07 está en el binario',
+    ).toBe('1');
 
-  await psqlArchivo('/scripts/modules/b2b/99_drop.sql');
+    await psqlArchivo('/scripts/modules/b2b/99_drop.sql');
 
-  expect(
-    await psql("SELECT count(*) FROM information_schema.schemata WHERE schema_name = 'b2b'"),
-    'b2b sigue ahí después de soltarlo: la guarda de catalog se va a negar',
-  ).toBe('0');
+    expect(
+      await psql("SELECT count(*) FROM information_schema.schemata WHERE schema_name = 'b2b'"),
+      'b2b sigue ahí después de soltarlo: la guarda de catalog se va a negar',
+    ).toBe('0');
 
-  await psqlArchivo('/scripts/modules/catalog/99_drop.sql');
+    await psqlArchivo('/scripts/modules/catalog/99_drop.sql');
 
-  // 1 · El schema ya no está.
-  const schema = await psql(
-    "SELECT count(*) FROM information_schema.schemata WHERE schema_name = 'catalog'",
-  );
-  expect(schema.trim(), 'el schema catalog sigue ahí después de desinstalarlo').toBe('0');
+    // 1 · El schema ya no está.
+    const schema = await psql(
+      "SELECT count(*) FROM information_schema.schemata WHERE schema_name = 'catalog'",
+    );
+    expect(schema.trim(), 'el schema catalog sigue ahí después de desinstalarlo').toBe('0');
 
-  // 2 · CORE sigue entero, fila por fila. Las cuatro claves foráneas de M01
-  //     apuntaban a `core.media_assets`: si el CASCADE se hubiera ido hacia
-  //     arriba, aquí faltarían medios.
-  expect(await psql('SELECT count(*) FROM core.admin_users')).toBe(usuariosAntes);
-  expect(await psql('SELECT count(*) FROM core.site_settings')).toBe(ajustesAntes);
-  expect(
-    await psql('SELECT count(*) FROM core.media_assets'),
-    'desinstalar el catálogo se llevó medios de CORE',
-  ).toBe(mediosAntes);
+    // 2 · CORE sigue entero, fila por fila. Las cuatro claves foráneas de M01
+    //     apuntaban a `core.media_assets`: si el CASCADE se hubiera ido hacia
+    //     arriba, aquí faltarían medios.
+    expect(await psql('SELECT count(*) FROM core.admin_users')).toBe(usuariosAntes);
+    expect(await psql('SELECT count(*) FROM core.site_settings')).toBe(ajustesAntes);
+    expect(
+      await psql('SELECT count(*) FROM core.media_assets'),
+      'desinstalar el catálogo se llevó medios de CORE',
+    ).toBe(mediosAntes);
 
-  // 3 · Y es idempotente: volver a desinstalarlo no falla.
-  await psqlArchivo('/scripts/modules/catalog/99_drop.sql');
+    // 3 · Y es idempotente: volver a desinstalarlo no falla.
+    await psqlArchivo('/scripts/modules/catalog/99_drop.sql');
 
-  // 4 · Se deja como se encontró. **Reinstalar es parte de la prueba**, no
-  //     limpieza: el criterio dice «se crea y se elimina», así que volver a
-  //     crearlo sobre una base que ya tuvo el módulo es la otra mitad.
-  await migrate();
-  await seed();
+    // 4 · Se deja como se encontró. **Reinstalar es parte de la prueba**, no
+    //     limpieza: el criterio dice «se crea y se elimina», así que volver a
+    //     crearlo sobre una base que ya tuvo el módulo es la otra mitad.
+    await migrate();
+    await seed();
+    restaurado = true;
+    expect(await psql('SELECT string_agg("MigrationId", \',\' ORDER BY "MigrationId") FROM school_campaign.__migrations')).toBe(escolarAntes);
 
-  const vuelta = await psql(
-    "SELECT count(*) FROM information_schema.schemata WHERE schema_name IN ('catalog', 'sales', 'b2b')",
-  );
-  expect(
-    vuelta.trim(),
-    'no se pudieron volver a crear los tres schemas que esta prueba suelta',
-  ).toBe('3');
+    const vuelta = await psql(
+      "SELECT count(*) FROM information_schema.schemata WHERE schema_name IN ('catalog', 'sales', 'b2b', 'school_campaign')",
+    );
+    expect(
+      vuelta.trim(),
+      'no se pudieron volver a crear los cuatro schemas que esta prueba suelta',
+    ).toBe('4');
 
-  // =======================================================================
-  // 5 · Y M03 vuelve **equivalente**, no «vuelve»
-  //
-  // Es el hallazgo causal de esta reparación, dicho en una aserción:
-  //
-  //   `POST /api/setup` instala Sales desde el binario y `migrate()+seed()` no
-  //   sabía restaurarlo.
-  //
-  // Los dos caminos de instalación tienen que converger al mismo estado de
-  // base. Se comparan los cinco aspectos de `estadoDeSales()` —schema, tablas,
-  // historial, claves cruzadas por identidad y destino, y dependencias duras
-  // registradas—, no «sales existe».
-  // =======================================================================
-  const salesDespues = await estadoDeSales();
+    // =======================================================================
+    // 5 · Y M03 vuelve **equivalente**, no «vuelve»
+    //
+    // Es el hallazgo causal de esta reparación, dicho en una aserción:
+    //
+    //   `POST /api/setup` instala Sales desde el binario y `migrate()+seed()` no
+    //   sabía restaurarlo.
+    //
+    // Los dos caminos de instalación tienen que converger al mismo estado de
+    // base. Se comparan los cinco aspectos de `estadoDeSales()` —schema, tablas,
+    // historial, claves cruzadas por identidad y destino, y dependencias duras
+    // registradas—, no «sales existe».
+    // =======================================================================
+    const salesDespues = await estadoDeSales();
 
-  expect(salesDespues.schema, 'M03 no volvió: migrate() no lo reconstruye').toBe(salesAntes.schema);
-  expect(salesDespues.tablas, 'M03 volvió con otras tablas').toEqual(salesAntes.tablas);
-  expect(
-    salesDespues.migraciones,
-    'M03 volvió con otro historial de migraciones',
-  ).toEqual(salesAntes.migraciones);
-  expect(
-    salesDespues.fkCruzadas,
-    'M03 volvió sin las mismas claves foráneas cruzadas: el CASCADE de catalog se las llevó y nadie las devolvió',
-  ).toEqual(salesAntes.fkCruzadas);
-  expect(
-    salesDespues.dependenciasDuras,
-    'las dependencias duras registradas de M03 cambiaron',
-  ).toEqual(salesAntes.dependenciasDuras);
+    expect(salesDespues.schema, 'M03 no volvió: migrate() no lo reconstruye').toBe(salesAntes.schema);
+    expect(salesDespues.tablas, 'M03 volvió con otras tablas').toEqual(salesAntes.tablas);
+    expect(
+      salesDespues.migraciones,
+      'M03 volvió con otro historial de migraciones',
+    ).toEqual(salesAntes.migraciones);
+    expect(
+      salesDespues.fkCruzadas,
+      'M03 volvió sin las mismas claves foráneas cruzadas: el CASCADE de catalog se las llevó y nadie las devolvió',
+    ).toEqual(salesAntes.fkCruzadas);
+    expect(
+      salesDespues.dependenciasDuras,
+      'las dependencias duras registradas de M03 cambiaron',
+    ).toEqual(salesAntes.dependenciasDuras);
 
-  // 6 · Y nada ajeno quedó dañado por la cirugía de los dos schemas.
-  expect(await psql('SELECT count(*) FROM core.admin_users')).toBe(usuariosAntes);
-  expect(
-    await psql('SELECT count(*) FROM core.media_assets'),
-    'la cirugía de catalog y sales se llevó medios de CORE',
-  ).toBe(mediosAntes);
-  expect(
-    await psql(
-      "SELECT count(*) FROM information_schema.schemata WHERE schema_name IN ('core', 'cms', 'crm')",
-    ),
-    'la cirugía se llevó algún schema que no tocaba',
-  ).toBe('3');
+    // 6 · Y nada ajeno quedó dañado por la cirugía de los dos schemas.
+    expect(await psql('SELECT count(*) FROM core.admin_users')).toBe(usuariosAntes);
+    expect(
+      await psql('SELECT count(*) FROM core.media_assets'),
+      'la cirugía de catalog y sales se llevó medios de CORE',
+    ).toBe(mediosAntes);
+    expect(
+      await psql(
+        "SELECT count(*) FROM information_schema.schemata WHERE schema_name IN ('core', 'cms', 'crm')",
+      ),
+      'la cirugía se llevó algún schema que no tocaba',
+    ).toBe('3');
+  } finally {
+    // Un rojo durante la baja no debe dejar sin esquema a las siguientes specs.
+    if (!restaurado) { await migrate(); await seed(); }
+  }
+
 });

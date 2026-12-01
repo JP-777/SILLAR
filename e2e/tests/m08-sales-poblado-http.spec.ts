@@ -177,7 +177,7 @@ async function createOrder(page: Page, itemId: string, quantity: number): Promis
   });
   expect(response.status(), `POST pedido: ${await response.text()}`).toBe(201);
   const created = (await response.json()) as OrderCreated;
-  expect(created.orderCode).toMatch(/^P-\d{4}-/);
+  expect(created.orderCode).toMatch(/^\d{4}-\d{4,}$/);
   expect(created.status).toBe('pending_payment');
   expect(created.totalAmount).toBe(12.5 * quantity);
   expect(created.paymentDueAt).toBeTruthy();
@@ -267,7 +267,7 @@ async function ownOr404(page: Page, own: string, alien: string): Promise<void> {
   expect(raw).toContain(own);
   noPrivateKeys(raw, 'sales/my-orders detail');
   const foreign = await page.request.get(`/api/sales/my-orders/${encodeURIComponent(alien)}`);
-  const absent = await page.request.get(`/api/sales/my-orders/${encodeURIComponent('P-2099-999999')}`);
+  const absent = await page.request.get(`/api/sales/my-orders/${encodeURIComponent('2099-999999')}`);
   expect(foreign.status(), 'pedido ajeno debe ocultarse con 404').toBe(404);
   expect(absent.status(), 'pedido inexistente debe responder 404').toBe(404);
   // El traceId de ProblemDetails es distinto por cada petición HTTP.

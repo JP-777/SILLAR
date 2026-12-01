@@ -1,8 +1,8 @@
 # Bitácora de SILLAR
 
 **Fecha de creación:** 14 de agosto de 2026, 23:25:09 -05:00 (America/Lima).
-**Última verificación de esta continuación:** 2026-11-30 18:13 -05:00 (America/Lima), base `f0cbb8c` más la corrección de composición registrada abajo.
-**Commit del MVP:** `e7650978ad0b1711c4a329659a03afd553c509e9`. Última puerta completa intentada: `e630f77` (undécima corrida, 1–4 verdes, 5 roja, 6 no ejecutada).
+**Última verificación de esta continuación:** 2026-12-01 18:25 -05:00 (America/Lima), contra `6174e9e`.
+**Commit del MVP:** `e7650978ad0b1711c4a329659a03afd553c509e9`. Última puerta completa intentada: `6174e9e` (duodécima corrida, 1–5 verdes, etapa 6 con 196/201 y cero omitidas).
 
 ## Continuación: cierre único de SILLAR WEB — 26 de noviembre de 2026
 
@@ -18,6 +18,32 @@ aplazado y excluido del árbol integrado: Yape manual en M03 cubre v1. No fusion
 ni rebasar `main`. Se permiten commits y empujes de la rama de trabajo. El encargo
 del 26/11 sustituye las antiguas restricciones de aprobación por etapas de
 `CLAUDE.md`; las decisiones reversibles se toman y se registran.
+
+### 2026-12-01 18:49 -05:00 · Catálogo reinstalado y margen del ciclo ajustado
+
+- **Observado en la focal en curso:** Swagger y seed verdes; el ciclo físico de Catálogo pasó en 5,0 minutos, dentro del límite anterior de 300 segundos. Se retiraron y reconstruyeron Catálogo, Ventas, B2B y Campaña Escolar; las comprobaciones de CORE y paridad de migraciones pasaron. Ventas y Clientes todavía están en ejecución.
+- **Decisión:** `zz-instalacion.spec.ts` dispondrá de 600 segundos para las trece migraciones del arnés y su recuperación. El límite anterior dejaba menos de unos segundos de margen según la duración redondeada observada. Es presupuesto del arnés, no un criterio de latencia del producto. No se elimina ni modifica ninguna aserción, guarda, rechazo o comprobación de paridad. La siguiente canónica ejecutará este margen; la focal citada pasó con el anterior.
+- **Control negativo observado:** el formato antiguo `P-2026-0001` fue rechazado por la nueva aserción de Portal, exactamente en el punto alterado. Se mantiene temporalmente hasta terminar la focal; la continuación condicionada lo restaura antes de guardar.
+
+### 2026-12-01 18:59 -05:00 · restauración E2E comprobada y control negativo observado
+
+- **Base:** `6174e9e` más las correcciones anteriores. La focal terminó con cinco aprobadas y un único fallo deliberado: la nueva aserción rechazó el código recibido al anteponerle `P-`. El archivo corregido se restauró literalmente antes de guardar el cambio. Cero omitidas. Evidencia: `docs/evidencias/CONTROLES-E2E-20261201.txt`.
+- **Observado:** ejemplo Swagger presente; Catálogo y sus dependientes vuelven a instalarse; M03-CICLO y M04-CICLO pasan después de la retirada física. Las guardas productivas no cambiaron. Esto cierra las tres causas de la duodécima corrida, no acredita todavía la puerta entera.
+- **Siguiente:** guardar en la rama autorizada y lanzar la decimotercera canónica con árbol limpio. M18 sigue sin acreditar su cierre funcional. Sin textos de cliente, precios, cobros o dependencias nuevas.
+
+### 2026-12-01 18:29 -05:00 · correcciones preparadas y control del código visible
+
+- **Base:** `6174e9e` más la corrección de las tres causas anteriores. Tipos E2E con salida 0. La consulta añadida al ciclo se corrigió tras leer un escape de comillas incorrecto; no se presentó esa versión intermedia como acreditada.
+- **Control deliberado:** la aserción de Portal exige ahora año y correlativo completo, sin prefijo. Para demostrar que sigue rechazando el formato antiguo, se introduce temporalmente `P-` en el código recibido por la propia prueba; se espera rojo exactamente allí. El archivo corregido original queda guardado en `tmp/cierre-web/m08-sales-poblado-corregido.ts` y se restaurará antes del commit. Se ejecutan también instalación y ciclos M03/M04 para comprobar la restauración del esquema. Ningún resultado se anticipa.
+
+### 2026-12-01 18:25 -05:00 · duodécima puerta: tres causas y dos fallos encadenados
+
+- **Árbol observado:** `6174e9e4bd975fcb29d0c07cfda1927e82b643dc`, limpio durante toda la corrida. Etapas 1–5 verdes; etapa 6 roja: 196 aprobadas, 5 fallidas de 201, cero omitidas, salida 1. Registro íntegro local `tmp/cierre-web/puerta-12.log`; el arnés retiró sus contenedores y volumen. No hay 6/6 y esta corrida no certifica M18.
+- **Clasificación previa a editar: código, no entorno.** `m08-sales-poblado-http.spec.ts:180` aún exige el prefijo `P-`, contrario al código año-correlativo decidido por JP; recibió correctamente `2026-0001`. `zz-instalacion.spec.ts:156` detecta un ejemplo OpenAPI ausente para `ModulePermissionEndpoints.PermissionRequest`. La misma spec, en `:254`, retira Catálogo tras Sales/B2B pero omite Campaña Escolar, dependencia dura ya instalada: `catalog/99_drop.sql` rechazó la baja sin borrar Catálogo. Sales y B2B ya habían salido y el fallo impedía restaurarlos. Los posteriores M03-CICLO y M04-CICLO fallaron por esos esquemas ausentes; el DOM de M03 muestra explícitamente el rechazo de activación por falta de esquema. No se rebajan esas barreras ni se atribuyen sus errores al reinicio normal de API.
+- **Decisión:** actualizar el formato exigido, aportar el ejemplo de permiso y hacer que el ciclo Catálogo retire/reinstale también M18, con restauración incluso tras fallo. El restaurador y la etapa 4 incluirán SchoolCampaign por paridad con el instalador; esto no adelanta su cierre ni incorpora el historial/pruebas aparcados. Repetir los escenarios afectados y después la puerta completa.
+- **Preparación durante la espera:** inventario recontrastado contra `6174e9e`: 164 filas únicas, 110 incluidas, 26 descartadas, 28 ausentes sin decidir (24 puntas). Se recalcularon las diferencias respecto del borrador basado en `b8e3c55`; siete filas pendientes cambiaron su lista de archivos, no su categoría. Aún no se publica como cierre del paso siguiente.
+- **Cobertura adicional detectada:** no existe ciclo E2E M12 en este HEAD. Se preparó `zz-z-m12-ciclo.spec.ts` fuera del árbol, para ejercitar la publicación, retirada y reinstalación física después de la primera puerta. Sin ejecución acreditada todavía.
+- **Bloqueo externo:** la revisión automática rechazó la última consulta por cuota, no por peligro de la acción. JP restableció y pidió continuar; se recuperó el resultado del log, sin deducirlo del tiempo transcurrido. Sin textos de cliente, precios, cobros o dependencias nuevos en esta corrección.
 
 ### 2026-11-30 23:04 -05:00 · barrera monetaria actualizada y controlada
 

@@ -82,6 +82,10 @@ public sealed class CoreExamples : ISchemaExamples
             { "zoneId": "America/Lima" }
             """,
 
+        [typeof(Sillar.Core.Endpoints.ModulePermissionEndpoints.PermissionRequest)] = """
+            { "allowed": false }
+            """,
+
         [typeof(TestEmailRequest)] = """
             {
               "recipient": "administracion@ejemplo.test"

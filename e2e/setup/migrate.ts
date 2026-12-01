@@ -80,6 +80,8 @@ export async function migrate(): Promise<void> {
   await applyMigrations('Sillar.Modules.Portal');
   await applyMigrations('Sillar.Modules.Reports');
   await applyMigrations('Sillar.Modules.Assistant');
+  // M18 también es instalado por el host y depende de Catálogo.
+  await applyMigrations('Sillar.Modules.SchoolCampaign');
 }
 
 /** Los seeds del producto. Ninguno lleva datos de negocio (SPEC de M01 §6.9, de M02 §6.6). */

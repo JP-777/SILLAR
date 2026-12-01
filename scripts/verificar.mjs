@@ -2181,6 +2181,8 @@ const etapas = [
         'Sillar.Modules.Reports',
         // M12 WEB admitido: su esquema también debe pasar la puerta física.
         'Sillar.Modules.Assistant',
+        // Paridad de instalación; su cierre funcional se acredita con pruebas propias.
+        'Sillar.Modules.SchoolCampaign',
       ];
       let salida = '';
       for (const modulo of modulos) {
