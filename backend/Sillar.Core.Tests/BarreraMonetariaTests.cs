@@ -1,4 +1,5 @@
 using System.Text;
+using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -67,13 +68,18 @@ public sealed class BarreraMonetariaTests
         Assert.Equal(
             // El SQL del bloqueo de moneda solo vive en el contrato: CORE lo toma de ahí.
             ["InstallationTimeZoneService.cs", "ModuleActivationService.cs", "ModuleLicensing.cs", "MonetaryAuthorityLock.cs",
-             "ServiceOrderApplicationService.cs", "TrackingApplicationService.cs"],
+             "SchoolService.cs", "ServiceOrderApplicationService.cs", "TrackingApplicationService.cs"],
             usos);
 
-        foreach (var archivo in new[] { "ServiceOrderApplicationService.cs", "TrackingApplicationService.cs" })
+        foreach (var archivo in new[] { "SchoolService.cs", "ServiceOrderApplicationService.cs", "TrackingApplicationService.cs" })
         {
             var ruta = Directory.EnumerateFiles(backend, archivo, SearchOption.AllDirectories).Single(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}"));
-            Assert.Contains("hashtextextended", File.ReadAllText(ruta));
+            var source = File.ReadAllText(ruta);
+            var calls = Regex.Matches(source, @"pg_advisory\w*\s*\(").Count;
+            var safeCalls = Regex.Matches(source,
+                @"pg_advisory_xact_lock\s*\(\s*hashtextextended\s*\(\s*\{[^}]+\}\s*,\s*0(?:::bigint)?\s*\)\s*\)").Count;
+            Assert.True(calls > 0, $"{archivo}: no se encontró el bloqueo esperado.");
+            Assert.Equal(calls, safeCalls);
         }
     }
 

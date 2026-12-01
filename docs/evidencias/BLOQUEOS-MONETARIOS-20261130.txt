@@ -1,0 +1,22 @@
+Fecha de creación y última verificación: 2026-11-30 23:04 -05:00 (America/Lima).
+Base: e630f77 más la corrección de BarreraMonetariaTests incluida con esta evidencia.
+Alcance: inventario de firmas SQL y barrera monetaria focal; no acredita el cierre de M18 ni sustituye la puerta.
+
+--- barrera-monetaria-02 ---
+Test Run Successful.
+Total tests: 15
+     Passed: 15
+ Total time: 13.3658 Seconds
+
+--- bloqueo-m18-rojo ---
+[xUnit.net 00:00:05.65]     Sillar.Core.Tests.BarreraMonetariaTests.Los_demas_bloqueos_consultivos_del_producto_son_de_una_clave_bigint_y_no_pueden_chocar [FAIL]
+Test Run Failed.
+Total tests: 1
+     Failed: 1
+ Total time: 8.1643 Seconds
+
+--- bloqueo-m18-restaurado ---
+Test Run Successful.
+Total tests: 1
+     Passed: 1
+ Total time: 6.2957 Seconds

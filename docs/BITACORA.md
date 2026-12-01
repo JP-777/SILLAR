@@ -2,7 +2,7 @@
 
 **Fecha de creación:** 14 de agosto de 2026, 23:25:09 -05:00 (America/Lima).
 **Última verificación de esta continuación:** 2026-11-30 18:13 -05:00 (America/Lima), base `f0cbb8c` más la corrección de composición registrada abajo.
-**Commit del MVP:** `e7650978ad0b1711c4a329659a03afd553c509e9`. Última puerta completa intentada: `f0cbb8c` (décima corrida, 1–3 verdes, 4 roja, 5–6 no ejecutadas).
+**Commit del MVP:** `e7650978ad0b1711c4a329659a03afd553c509e9`. Última puerta completa intentada: `e630f77` (undécima corrida, 1–4 verdes, 5 roja, 6 no ejecutada).
 
 ## Continuación: cierre único de SILLAR WEB — 26 de noviembre de 2026
 
@@ -18,6 +18,18 @@ aplazado y excluido del árbol integrado: Yape manual en M03 cubre v1. No fusion
 ni rebasar `main`. Se permiten commits y empujes de la rama de trabajo. El encargo
 del 26/11 sustituye las antiguas restricciones de aprobación por etapas de
 `CLAUDE.md`; las decisiones reversibles se toman y se registran.
+
+### 2026-11-30 23:04 -05:00 · barrera monetaria actualizada y controlada
+
+- **Base:** `e630f77` más la corrección de `BarreraMonetariaTests.cs`. Quince pruebas focales verdes; sustituir el bloqueo M18 por uno de dos enteros hizo fallar la prueba de inventario/firma; restaurado el archivo original, volvió a verde. Evidencia versionada: `docs/evidencias/BLOQUEOS-MONETARIOS-20261130.txt`.
+- **Alcance:** se amplía la cobertura de la barrera, sin cambiar el servicio de Campaña Escolar ni adelantar su cierre. Sin dependencias, textos de cliente, precios o cobros nuevos. Siguiente paso: puerta completa sobre el commit limpio.
+
+### 2026-11-30 23:03 -05:00 · undécima puerta: inventario de bloqueos desactualizado
+
+- **Árbol observado:** `e630f77`. Etapas 1–4 verdes, incluida la migración física M12 reparada. Etapa 5: API 38/38; CORE 487/488, una fallida, cero omitidas. Etapa 6 no ejecutada; salida 1. Registro `tmp/cierre-web/puerta-11.log`.
+- **Clasificación antes de editar: código de prueba.** `BarreraMonetariaTests.cs:67` enumera los archivos con bloqueos consultivos, pero no incluye `SchoolService.cs:38`, incorporado al MVP. Su llamada usa `hashtextextended` como único argumento bigint, fuera del espacio de dos enteros del bloqueo monetario. No hay evidencia de colisión monetaria en este fallo.
+- **Decisión:** conservar el inventario exhaustivo y añadir M18; reforzar el contraste de cada llamada de M05b/M06/M18 con la firma completa de un argumento hash bigint, en lugar de buscar únicamente la palabra hashtextextended. Probar la sustitución deliberada por una llamada de dos enteros antes de afirmar verde.
+- **Interrupción anterior:** la revisión automática rechazó una lectura preparatoria del inventario por cuota agotada; no fue una prohibición del contenido. JP restableció y ordenó continuar. La puerta ya lanzada terminó por el fallo anterior. No hay cambios visibles/económicos ni dependencias nuevas.
 
 ### 2026-11-30 18:13 -05:00 · composición M12 comprobada y migración por herramientas reparada
 
