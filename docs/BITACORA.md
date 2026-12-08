@@ -19,17 +19,26 @@ ni rebasar `main`. Se permiten commits y empujes de la rama de trabajo. El encar
 del 26/11 sustituye las antiguas restricciones de aprobación por etapas de
 `CLAUDE.md`; las decisiones reversibles se toman y se registran.
 
-### 2026-12-01 18:49 -05:00 · Catálogo reinstalado y margen del ciclo ajustado
+### 2026-12-07 23:36 -05:00 · reanudación y clasificación de la decimotercera puerta
 
-- **Observado en la focal en curso:** Swagger y seed verdes; el ciclo físico de Catálogo pasó en 5,0 minutos, dentro del límite anterior de 300 segundos. Se retiraron y reconstruyeron Catálogo, Ventas, B2B y Campaña Escolar; las comprobaciones de CORE y paridad de migraciones pasaron. Ventas y Clientes todavía están en ejecución.
-- **Decisión:** `zz-instalacion.spec.ts` dispondrá de 600 segundos para las trece migraciones del arnés y su recuperación. El límite anterior dejaba menos de unos segundos de margen según la duración redondeada observada. Es presupuesto del arnés, no un criterio de latencia del producto. No se elimina ni modifica ninguna aserción, guarda, rechazo o comprobación de paridad. La siguiente canónica ejecutará este margen; la focal citada pasó con el anterior.
-- **Control negativo observado:** el formato antiguo `P-2026-0001` fue rechazado por la nueva aserción de Portal, exactamente en el punto alterado. Se mantiene temporalmente hasta terminar la focal; la continuación condicionada lo restaura antes de guardar.
+- **Artefacto observado:** `tmp/cierre-web/puerta-13.log`, sobre `0b083f92b20743f44db3d27373e4393b0686dc59`, árbol `3c7933d38b1d8ad43245c6b4d24c6b812bed8994`. Etapas 1–5 aprobadas; etapa 6 interrumpida mediante SIGTERM, sin resumen final acreditable. El registro informa salida 1 de la suite; el proceso supervisor no alcanzó a guardar su archivo de salida. No hay 6/6.
+- **Clasificación previa a editar:** entorno. Se observa la señal de terminación y pérdida de conexión Docker (EOF) durante la limpieza; el diagnóstico automático además registró carga 24,1 para ocho núcleos. No se conoce quién emitió la señal ni se deduce un defecto de producto. Ahora no hay otra puerta activa, la carga es inferior a tres y quedan 28 GiB libres.
+- **Resolución:** retirar únicamente el stack efímero de este árbol con el comando propio del arnés y repetir la puerta completa (corrida 14). La puerta barre su base huérfana identificada, sin intervenir en la base demo. No se cambian pruebas ni guardas para resolver esta interrupción.
+- **Bitácora:** corregido el orden de las entradas 18:59/18:49 del 1 de diciembre conservando literalmente su contenido. Mi continuación anterior las había insertado fuera de orden.
+- **Error propio al reanudar:** intenté usar el Python del contenedor; su enlace pyenv no existe y no ejecutó cambios. Repetido con el Python del anfitrión, como requiere este entorno.
+- **Pendiente:** primera puerta integrada 6/6, inventario, inspección visual y cierre M18, en el orden de JP. Sin textos de cliente, precios, cobros ni dependencias nuevos.
 
 ### 2026-12-01 18:59 -05:00 · restauración E2E comprobada y control negativo observado
 
 - **Base:** `6174e9e` más las correcciones anteriores. La focal terminó con cinco aprobadas y un único fallo deliberado: la nueva aserción rechazó el código recibido al anteponerle `P-`. El archivo corregido se restauró literalmente antes de guardar el cambio. Cero omitidas. Evidencia: `docs/evidencias/CONTROLES-E2E-20261201.txt`.
 - **Observado:** ejemplo Swagger presente; Catálogo y sus dependientes vuelven a instalarse; M03-CICLO y M04-CICLO pasan después de la retirada física. Las guardas productivas no cambiaron. Esto cierra las tres causas de la duodécima corrida, no acredita todavía la puerta entera.
 - **Siguiente:** guardar en la rama autorizada y lanzar la decimotercera canónica con árbol limpio. M18 sigue sin acreditar su cierre funcional. Sin textos de cliente, precios, cobros o dependencias nuevas.
+
+### 2026-12-01 18:49 -05:00 · Catálogo reinstalado y margen del ciclo ajustado
+
+- **Observado en la focal en curso:** Swagger y seed verdes; el ciclo físico de Catálogo pasó en 5,0 minutos, dentro del límite anterior de 300 segundos. Se retiraron y reconstruyeron Catálogo, Ventas, B2B y Campaña Escolar; las comprobaciones de CORE y paridad de migraciones pasaron. Ventas y Clientes todavía están en ejecución.
+- **Decisión:** `zz-instalacion.spec.ts` dispondrá de 600 segundos para las trece migraciones del arnés y su recuperación. El límite anterior dejaba menos de unos segundos de margen según la duración redondeada observada. Es presupuesto del arnés, no un criterio de latencia del producto. No se elimina ni modifica ninguna aserción, guarda, rechazo o comprobación de paridad. La siguiente canónica ejecutará este margen; la focal citada pasó con el anterior.
+- **Control negativo observado:** el formato antiguo `P-2026-0001` fue rechazado por la nueva aserción de Portal, exactamente en el punto alterado. Se mantiene temporalmente hasta terminar la focal; la continuación condicionada lo restaura antes de guardar.
 
 ### 2026-12-01 18:29 -05:00 · correcciones preparadas y control del código visible
 
