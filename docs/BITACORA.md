@@ -1,8 +1,8 @@
 # Bitácora de SILLAR
 
 **Fecha de creación:** 14 de agosto de 2026, 23:25:09 -05:00 (America/Lima).
-**Última verificación de esta continuación:** 2026-12-01 18:25 -05:00 (America/Lima), contra `6174e9e`.
-**Commit del MVP:** `e7650978ad0b1711c4a329659a03afd553c509e9`. Última puerta completa intentada: `6174e9e` (duodécima corrida, 1–5 verdes, etapa 6 con 196/201 y cero omitidas).
+**Última verificación de esta continuación:** 2026-12-09 23:02 -05:00 (America/Lima), contra `9859b071f86e97e4da1b1322db4b7c3794608297`.
+**Commit del MVP:** `e7650978ad0b1711c4a329659a03afd553c509e9`. Última puerta completa intentada: `9859b07` (decimocuarta corrida, 1–5 verdes, etapa 6 sin pruebas ejecutadas por herramienta local no restaurada).
 
 ## Continuación: cierre único de SILLAR WEB — 26 de noviembre de 2026
 
@@ -18,6 +18,15 @@ aplazado y excluido del árbol integrado: Yape manual en M03 cubre v1. No fusion
 ni rebasar `main`. Se permiten commits y empujes de la rama de trabajo. El encargo
 del 26/11 sustituye las antiguas restricciones de aprobación por etapas de
 `CLAUDE.md`; las decisiones reversibles se toman y se registran.
+
+### 2026-12-09 23:02 -05:00 · decimocuarta puerta: herramienta local EF sin restaurar
+
+- **Observado:** corrida 14 sobre `9859b071f86e97e4da1b1322db4b7c3794608297`, árbol `ec0fdffb5297ea20517663269589e9dd82c81a4e`: etapas 1–5 verdes; etapa 6 roja antes de ejecutar pruebas (cero ejecutadas, cero omitidas), salida 1. Inicio 07/12 23:37 y fin 08/12 00:01, America/Lima. Evidencia local íntegra: `tmp/cierre-web/puerta-14.log` y `puerta-14-metadata.json`. No hay 6/6.
+- **Clasificación antes de cambiar fuentes: entorno.** El arnés informó `Run "dotnet tool restore" to make the "dotnet-ef" command available.` al migrar CORE desde `backend/`. `backend/.config/dotnet-tools.json` fija EF 10.0.11; estaba instalada la herramienta global 10.0.12, pero la resolución local no estaba restaurada. La etapa 4 había funcionado desde otra carpeta; eso no acreditaba el entorno del arnés.
+- **Resolución observada:** restauración de las herramientas declaradas desde `backend/`, salida 0; `dotnet ef --version` devuelve 10.0.11 en esa carpeta. No se cambia el manifiesto, la versión, ninguna dependencia productiva ni una guarda. Se repetirá la puerta completa como corrida 15.
+- **Bloqueo externo:** la comprobación del manifiesto quedó inicialmente sin ejecutar porque la revisión automática agotó su cuota. JP restableció y ordenó continuar; se repitió la comprobación autorizada. No se eludió la revisión.
+- **Rescate preparado:** contraste sobre `9859b071f86e97e4da1b1322db4b7c3794608297` con 164 filas únicas, 112 incluidas, 27 descartadas con motivo y 25 ausentes sin decidir (21 puntas, tres de ellas solo documentales). Se publicará tras la primera puerta, según el orden de JP.
+- **Sin cambios** en textos de cliente, precios o cobros. M18 continúa aparcado hasta terminar la revisión visual; no se atribuye a estas cinco etapas su cierre pendiente.
 
 ### 2026-12-07 23:36 -05:00 · reanudación y clasificación de la decimotercera puerta
 
