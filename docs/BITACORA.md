@@ -1,8 +1,8 @@
 # Bitácora de SILLAR
 
 **Fecha de creación:** 14 de agosto de 2026, 23:25:09 -05:00 (America/Lima).
-**Última verificación de esta continuación:** 2026-12-09 23:02 -05:00 (America/Lima), contra `9859b071f86e97e4da1b1322db4b7c3794608297`.
-**Commit del MVP:** `e7650978ad0b1711c4a329659a03afd553c509e9`. Última puerta completa intentada: `9859b07` (decimocuarta corrida, 1–5 verdes, etapa 6 sin pruebas ejecutadas por herramienta local no restaurada).
+**Última verificación de esta continuación:** 2026-12-12 00:21 -05:00 (America/Lima), contra `03f61a0c40598cf31b0a7cc2a5635b814678f315`.
+**Commit del MVP:** `e7650978ad0b1711c4a329659a03afd553c509e9`. Última puerta completa intentada: `03f61a0` (decimoquinta, etapas 1–5 verdes; etapa 6 interrumpida, sin resultado final).
 
 ## Continuación: cierre único de SILLAR WEB — 26 de noviembre de 2026
 
@@ -18,6 +18,14 @@ aplazado y excluido del árbol integrado: Yape manual en M03 cubre v1. No fusion
 ni rebasar `main`. Se permiten commits y empujes de la rama de trabajo. El encargo
 del 26/11 sustituye las antiguas restricciones de aprobación por etapas de
 `CLAUDE.md`; las decisiones reversibles se toman y se registran.
+
+### 2026-12-12 00:21 -05:00 · decimoquinta puerta interrumpida y contraste con el apagado del anfitrión
+
+- **Base observada:** `03f61a0c40598cf31b0a7cc2a5635b814678f315`, árbol `e1a88f12e23784f082d4b2920ee77c482979064d`. La corrida 15 comenzó el 09/12 a las 23:04 America/Lima. Etapas 1–5 verdes; se registraron 143 pruebas E2E aprobadas antes de SIGTERM, sin resumen final ni archivo de salida del supervisor. No hay 6/6; no se deduce cero fallos ni cero omitidas del fragmento. Registro preservado en `tmp/cierre-web/puerta-15.log` y metadatos contiguos.
+- **Clasificación previa a editar: interrupción de entorno.** El diario del anfitrión confirma el fin de aquella sesión el 10/12 a las 00:50 y el apagado normal de Docker a las 00:50:05; la limpieza del arnés recibió EOF. No se atribuye quién ordenó apagar. Los reinicios anteriores de la API no bastan para diagnosticar un defecto: la suite activa y desactiva módulos y recoge stdout y stderr por separado (`scripts/verificar.mjs:173–221`). No debe interpretarse su concatenación como una segunda ejecución.
+- **Acción:** conservar los artefactos, verificar que no existe otra puerta activa y repetir la canónica con árbol limpio como corrida 16. El entorno dispone de 22 GiB libres; se retira solo el stack efímero propio mediante el arnés. No se cambian pruebas ni guardas. La continuación de inventario y capturas se mantiene condicionada a una salida 0 con las seis etapas verdes.
+- **Error propio evitado al contrastar:** el bloque de construcción que aparece después del último test procede de stderr acumulado, no demuestra un relanzamiento. Se leyó el recolector antes de cambiar el arnés.
+- **Pendiente:** primera puerta integrada, publicación del inventario, inspección visual y cierre M18. Sin textos de cliente, precios, cobros ni dependencias nuevos.
 
 ### 2026-12-09 23:02 -05:00 · decimocuarta puerta: herramienta local EF sin restaurar
 
