@@ -1,8 +1,8 @@
 # Bitácora de SILLAR
 
 **Fecha de creación:** 14 de agosto de 2026, 23:25:09 -05:00 (America/Lima).
-**Última verificación de esta continuación:** 2026-12-12 00:21 -05:00 (America/Lima), contra `03f61a0c40598cf31b0a7cc2a5635b814678f315`.
-**Commit del MVP:** `e7650978ad0b1711c4a329659a03afd553c509e9`. Última puerta completa intentada: `03f61a0` (decimoquinta, etapas 1–5 verdes; etapa 6 interrumpida, sin resultado final).
+**Última verificación de esta continuación:** 2026-12-13 21:40 -05:00 (America/Lima), contra `cbf2382c7efc7f6d668d71b5e5378e02d4d0c052`.
+**Commit del MVP:** `e7650978ad0b1711c4a329659a03afd553c509e9`. Última puerta completa intentada: `cbf2382` (decimosexta, etapas 1–5 verdes; 183 E2E aprobadas antes de apagado externo, sin resultado final).
 
 ## Continuación: cierre único de SILLAR WEB — 26 de noviembre de 2026
 
@@ -18,6 +18,14 @@ aplazado y excluido del árbol integrado: Yape manual en M03 cubre v1. No fusion
 ni rebasar `main`. Se permiten commits y empujes de la rama de trabajo. El encargo
 del 26/11 sustituye las antiguas restricciones de aprobación por etapas de
 `CLAUDE.md`; las decisiones reversibles se toman y se registran.
+
+### 2026-12-13 21:40 -05:00 · decimosexta puerta: 183 E2E aprobadas antes del apagado
+
+- **Artefacto observado:** `cbf2382c7efc7f6d668d71b5e5378e02d4d0c052`, árbol `db6a209ac1b275f0f4efae80de9c7878742f4e72`, limpio al iniciar el 12/12 a las 00:21:56. Etapas 1–5 verdes; 183 pruebas E2E aprobadas y ninguna fallida registrada antes de SIGTERM. No existe resumen final ni archivo de salida del supervisor; no se deduce cero omisiones ni se acredita 6/6. Registro: `tmp/cierre-web/puerta-16.log` y metadatos contiguos.
+- **Clasificación previa a cambiar código: entorno.** Docker recibió apagado y terminó a las 01:50:03 del 12/12; la sesión del anfitrión terminó a las 01:51:32. La limpieza devolvió EOF. El diagnóstico automático señaló saturación, pero el diario aporta la causa externa de la interrupción. No se identifica quién ordenó apagar y no se modifica el producto por esa señal.
+- **Resolución:** repetir la canónica completa como corrida 17; no hay otra puerta activa. Se conserva el supervisor independiente de la conversación y la continuación condicionada a 6/6. No puede sobrevivir a un apagado del equipo. Se informó a JP de esa precondición, sin solicitar una aprobación de etapa.
+- **Preparado durante la corrida, fuera del árbol certificado:** mediciones visuales en ambos temas y conservación de imágenes antes de limpiar el arnés; actualización de documentación desfasada; refuerzo de M18 para probar descuento congelado y versión intacta ante fallo del historial. Son preparativos, no comprobaciones ejecutadas ni cierre M18. Las imágenes siguen pendientes.
+- **Sin cambios productivos:** textos de cliente, precios, cobros y dependencias permanecen iguales. Inventario preparado: 164 referencias, con 25 ausentes sin decidir; no publicado todavía por el orden solicitado.
 
 ### 2026-12-12 00:21 -05:00 · decimoquinta puerta interrumpida y contraste con el apagado del anfitrión
 
