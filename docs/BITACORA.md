@@ -1,8 +1,8 @@
 # Bitácora de SILLAR
 
 **Fecha de creación:** 14 de agosto de 2026, 23:25:09 -05:00 (America/Lima).
-**Última verificación de esta continuación:** 2026-12-13 21:40 -05:00 (America/Lima), contra `cbf2382c7efc7f6d668d71b5e5378e02d4d0c052`.
-**Commit del MVP:** `e7650978ad0b1711c4a329659a03afd553c509e9`. Última puerta completa intentada: `cbf2382` (decimosexta, etapas 1–5 verdes; 183 E2E aprobadas antes de apagado externo, sin resultado final).
+**Última verificación de esta continuación:** 2026-12-14 16:24 -05:00 (America/Lima), contra `9b6f24a2611f7ee54150be3b8aa4d049171b6016` más corrección del fixture M03.
+**Commit del MVP:** `e7650978ad0b1711c4a329659a03afd553c509e9`. Última puerta completa intentada: `9b6f24a` (decimoséptima, etapas 1–5 verdes; E2E 200 aprobadas, una fallida, cero omitidas).
 
 ## Continuación: cierre único de SILLAR WEB — 26 de noviembre de 2026
 
@@ -18,6 +18,21 @@ aplazado y excluido del árbol integrado: Yape manual en M03 cubre v1. No fusion
 ni rebasar `main`. Se permiten commits y empujes de la rama de trabajo. El encargo
 del 26/11 sustituye las antiguas restricciones de aprobación por etapas de
 `CLAUDE.md`; las decisiones reversibles se toman y se registran.
+
+### 2026-12-14 16:24 -05:00 · fixture M03 corregido y barrera transversal comprobada
+
+- **Base:** `9b6f24a2611f7ee54150be3b8aa4d049171b6016` más cambio en `e2e/tests/zz-z-m03-ciclo.spec.ts`. Control deliberado: un UUID insertado en el texto visible de Productos hace fallar la aserción existente; una fallida por la causa esperada. Archivo transversal restaurado byte a byte, sin diff.
+- **Observado tras restaurar:** tres pruebas aprobadas, cero fallidas y cero omitidas: ciclo físico M03 y barrera transversal en ambos modos, incluyendo su ejecución posterior con la base poblada por el ciclo. Evidencia: `docs/evidencias/CONTROL-SLUG-M03-20261214.txt`.
+- **Decisión:** conservar la aserción sin excepciones y corregir exclusivamente el slug artificial. Se descarta ocultar el slug o permitir UUID en la barrera, porque eliminaría protección válida. Sin textos productivos, precios, cobros ni dependencias nuevos.
+- **Siguiente comprobación:** puerta 18 completa sobre el commit limpio de esta corrección. Solo si obtiene 6/6 se publicará el inventario y se ejecutarán capturas y ciclo M12; M18 permanece aparcado según JP.
+
+### 2026-12-14 15:44 -05:00 · decimoséptima puerta: 200 de 201 E2E; dato artificial con UUID visible
+
+- **Artefacto observado:** `9b6f24a2611f7ee54150be3b8aa4d049171b6016`, árbol `f067ea05d1d6750e89cfd1de22458433d7860b27`, limpio al inicio. Corrida del 13/12 21:40:32 al 14/12 00:14:54, America/Lima, salida 1. Etapas 1–5 verdes; 2450 pruebas backend aprobadas en 17 proyectos; E2E 200 aprobadas, una fallida, ninguna omitida. No hay 6/6. Registro y contexto preservados en `tmp/cierre-web/puerta-17.log`, metadatos y `puerta17-test-results/`.
+- **Clasificación antes de editar: código del arnés, contaminación entre pruebas.** El DOM del fallo muestra «Cuaderno de compra M03» y su slug `cuaderno-m03-` seguido de un UUID. `e2e/tests/zz-z-m03-ciclo.spec.ts:64` lo creó con `randomUUID()`; `frontend/src/modules/catalog/pages/ProductsPage.tsx:135` presenta el slug público, no el identificador interno. La segunda ejecución transversal, con movimiento reducido, encontró ese dato que la primera aún no tenía. Las desconexiones posteriores no explican esta aserción.
+- **Corrección:** el slug del fixture emplea la marca temporal de la compra; ejecución secuencial y un producto por recorrido. No se modifica el producto ni se excluye el slug de la inspección. La barrera transversal permanece intacta. Se comprobarán el ciclo y ambas variantes de la barrera, y un control deliberadamente rojo antes de repetir la canónica.
+- **Obstáculo durante la comprobación:** Docker descargó capas y NuGet sufrió errores de red y tiempos de espera. Sus reintentos recuperaron los paquetes y la API arrancó sin cambiar configuración ni pruebas. Una comprobación auxiliar de conectividad no se ejecutó: la revisión automática de permisos agotó su plazo; no fue necesaria tras observar la recuperación en el propio registro. Esto no se cuenta como el rojo deliberado del detector.
+- **Pendiente de comprobar en esta entrada:** focal corregida, control negativo, puerta 18, inventario publicado, capturas e inspección, cierre M18. Sin cambios de textos de cliente, precios, cobros ni dependencias.
 
 ### 2026-12-13 21:40 -05:00 · decimosexta puerta: 183 E2E aprobadas antes del apagado
 

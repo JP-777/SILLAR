@@ -61,7 +61,8 @@ async function compraPublica(page: Page) {
   await expect(page.getByText(/Plazo de 24 horas/)).toBeVisible();
   expect(await psql('SELECT count(*) FROM sales.checkout_settings_changes')).toBe('1');
 
-  const slug = `cuaderno-m03-${randomUUID()}`;
+  // El slug es texto público: la unicidad del fixture no debe introducir un UUID visible.
+  const slug = `cuaderno-m03-${Date.now()}`;
   const productResponse = await page.request.post('/api/admin/catalog/products', {
     headers: await headers(page), data: { name: 'Cuaderno de compra M03', slug, shortDescription: 'Producto del ciclo de compra',
       description: null, primaryCategoryId: null, categoryIds: [], brandId: null, listPrice: 4, saleUnit: 'unidad',

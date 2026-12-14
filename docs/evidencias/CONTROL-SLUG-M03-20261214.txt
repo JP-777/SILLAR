@@ -1,0 +1,25 @@
+Fecha de creación: 2026-12-14 16:24 -05:00 (America/Lima).
+Última verificación: 2026-12-14 16:24 -05:00 (America/Lima).
+Commit contrastado: 9b6f24a2611f7ee54150be3b8aa4d049171b6016 más corrección del fixture M03.
+
+Puerta 17: etapas 1–5 verdes; backend 2450 aprobadas en 17 proyectos;
+E2E 200 aprobadas, una fallida, cero omitidas. Salida 1.
+Clasificación: código del arnés. El ciclo M03 insertó un UUID completo en el
+slug público y contaminó el recorrido transversal posterior.
+La interfaz mostró el slug que recibió; no filtró el identificador interno.
+Corrección: slug cuaderno-m03 con marca temporal, sin modificar el detector.
+
+Control negativo: se añadió temporalmente al main de Productos un párrafo
+visible con 12345678-1234-4234-8234-123456789abc. La prueba existente, ejecutada
+con movimiento reducido, falló en la aserción de identificador visible.
+Resultado: 1 fallida; no se contó un error de compilación como control rojo.
+Archivo transversal restaurado byte a byte; git diff vacío.
+
+Focal restaurada:
+pnpm --dir e2e test tests/zz-z-m03-ciclo.spec.ts tests/transversal.spec.ts
+  -g 'M03-CICLO|Ninguna pantalla enseña un identificador'
+Resultado: 3 aprobadas, cero fallidas, cero omitidas, salida 0.
+Incluye el ciclo físico M03 y el recorrido transversal antes y después,
+este último con movimiento reducido, sobre la misma base real.
+Logs locales: tmp/cierre-web/slug17-control-negativo.log y slug17-focal.log.
+La focal no equivale a una puerta 6/6. Se inicia la corrida 18 completa.
