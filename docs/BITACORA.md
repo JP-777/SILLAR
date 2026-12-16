@@ -1,8 +1,8 @@
 # Bitácora de SILLAR
 
 **Fecha de creación:** 14 de agosto de 2026, 23:25:09 -05:00 (America/Lima).
-**Última verificación de esta continuación:** 2026-12-14 16:24 -05:00 (America/Lima), contra `9b6f24a2611f7ee54150be3b8aa4d049171b6016` más corrección del fixture M03.
-**Commit del MVP:** `e7650978ad0b1711c4a329659a03afd553c509e9`. Última puerta completa intentada: `9b6f24a` (decimoséptima, etapas 1–5 verdes; E2E 200 aprobadas, una fallida, cero omitidas).
+**Última verificación de esta continuación:** 2026-12-16 13:20 -05:00 (America/Lima), contra `d0c83b2cf3fd9a28a9cd94db055bfac55622509b`.
+**Commit del MVP:** `e7650978ad0b1711c4a329659a03afd553c509e9`. Última puerta completa intentada: `d0c83b2` (decimoctava, etapas 1–5 verdes; 95 E2E aprobadas antes del apagado, sin resultado final).
 
 ## Continuación: cierre único de SILLAR WEB — 26 de noviembre de 2026
 
@@ -18,6 +18,14 @@ aplazado y excluido del árbol integrado: Yape manual en M03 cubre v1. No fusion
 ni rebasar `main`. Se permiten commits y empujes de la rama de trabajo. El encargo
 del 26/11 sustituye las antiguas restricciones de aprobación por etapas de
 `CLAUDE.md`; las decisiones reversibles se toman y se registran.
+
+### 2026-12-16 13:20 -05:00 · decimoctava puerta interrumpida por apagado del anfitrión
+
+- **Artefacto observado:** `d0c83b2cf3fd9a28a9cd94db055bfac55622509b`, árbol `1a8cc0be60d7bae90c65822e9a6c9accd29b9010`, limpio al iniciar el 14/12 a las 16:25:54. Etapas 1–5 verdes; 95 E2E aprobadas y 0 fallidas observadas antes de SIGTERM. No hay resumen final ni salida del supervisor; no se deduce cero omisiones y no se acredita 6/6. Registro y metadatos: `tmp/cierre-web/puerta-18.log` y contiguos; contexto preservado en `puerta18-test-results/`.
+- **Clasificación previa a editar: entorno.** El diario confirma apagado normal de Docker el 14/12 a las 17:24:35 y final de la sesión del anfitrión a las 17:24:37. La limpieza encontró EOF. No se identifica quién ordenó apagar. No se modifica ninguna guarda por esta interrupción.
+- **Publicación de la corrección anterior:** el primer envío de `d0c83b2` recibió conexión reiniciada desde GitHub; el reintento terminó con salida 0. La focal había aprobado tres casos y el control negativo había rechazado el UUID deliberado. Esa evidencia permanece en `docs/evidencias/CONTROL-SLUG-M03-20261214.txt`.
+- **Resolución:** repetir la canónica completa como corrida 19, sin otra puerta activa. El supervisor conserva resultados y continúa con inventario y capturas solo tras 6/6; no puede sobrevivir al apagado del anfitrión. No se trasladan contadores parciales como si fueran una corrida completa.
+- **Pendiente:** primera puerta integrada, inventario publicado, revisión visual y cierre M18. Sin cambios de textos del cliente, precios, cobros o dependencias.
 
 ### 2026-12-14 16:24 -05:00 · fixture M03 corregido y barrera transversal comprobada
 
