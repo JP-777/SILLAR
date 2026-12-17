@@ -1,8 +1,8 @@
 # Bitácora de SILLAR
 
 **Fecha de creación:** 14 de agosto de 2026, 23:25:09 -05:00 (America/Lima).
-**Última verificación de esta continuación:** 2026-12-16 13:20 -05:00 (America/Lima), contra `d0c83b2cf3fd9a28a9cd94db055bfac55622509b`.
-**Commit del MVP:** `e7650978ad0b1711c4a329659a03afd553c509e9`. Última puerta completa intentada: `d0c83b2` (decimoctava, etapas 1–5 verdes; 95 E2E aprobadas antes del apagado, sin resultado final).
+**Última verificación de esta continuación:** 2026-12-17 16:03 -05:00 (America/Lima), contra `283810b72e7b6dd92a6a2656e8477b0e8043e80a` y los cambios de ejecución remota descritos abajo.
+**Commit del MVP:** `e7650978ad0b1711c4a329659a03afd553c509e9`. Última puerta completa intentada: `283810b` (decimonovena, etapas 1–5 verdes; 95 E2E aprobadas observadas antes de terminar la sesión del equipo, sin resultado final).
 
 ## Continuación: cierre único de SILLAR WEB — 26 de noviembre de 2026
 
@@ -18,6 +18,16 @@ aplazado y excluido del árbol integrado: Yape manual en M03 cubre v1. No fusion
 ni rebasar `main`. Se permiten commits y empujes de la rama de trabajo. El encargo
 del 26/11 sustituye las antiguas restricciones de aprobación por etapas de
 `CLAUDE.md`; las decisiones reversibles se toman y se registran.
+
+### 2026-12-17 16:03 -05:00 · decimonovena incompleta; traslado de la puerta a un ejecutor remoto
+
+- **Observado:** corrida 19 sobre `283810b72e7b6dd92a6a2656e8477b0e8043e80a`, árbol `51c5308e58eefdc45a5bc3f5a4d3857534a86a26`, limpio al iniciar el 16/12 a las 13:24:06. Etapas 1–5 verdes; 2450 pruebas backend en 17 proyectos. Durante la observación en vivo se vieron 95 E2E aprobadas y ninguna fallida; no existe resumen final ni archivo de salida. No se acredita 6/6 ni cero omisiones. El fragmento E2E no se recuperó del disco tras el reinicio: se distingue ese contador observado en herramientas de la evidencia persistida.
+- **Clasificación: entorno.** El diario de arranques muestra que aquella sesión terminó el 16/12 a las 15:29:07; después hubo nuevos arranques y los procesos ya no existen. No se encontró el motivo ni quién terminó la sesión. No se atribuye a esta corrida el apagado normal de Docker de la siguiente madrugada. No se modifica ninguna barrera de producto.
+- **Error propio:** al adaptar el supervisor 18 al 19 dejé inicialmente el nombre del observador 18. Se detectó durante la corrida, se corrigió y se recuperaron 92 salidas recientes, incluidos los 17 resúmenes backend, en `tmp/cierre-web/puerta19-salidas/`. Ambos observadores solo volcaban un archivo activo al cerrarse o al terminar: el corte dejó sin copia el E2E. La nueva conservación hace copias atómicas cada diez segundos mientras sigue activo, además del cierre; no se afirma recuperación de lo perdido.
+- **Decisión:** ejecutar la misma canónica en GitHub Actions, en Ubuntu 24.04 efímero, para independizarla de los apagados locales. Se descarta otra repetición local idéntica sin resolver esa precondición. `.github/workflows/puerta-web.yml` prepara herramientas, PostgreSQL y llama a `scripts/ci-verificar.py`, que ejecuta exactamente `node scripts/verificar.mjs`; no filtra pruebas ni cambia aserciones. Conserva HEAD, árbol, momentos, salida, registros y artefactos E2E incluso ante fallo. No despliega, no fusiona y solo tiene permiso de lectura. La activación automática se limita a la rama de trabajo y a cambios ejecutables; `main` permanece intacto.
+- **Verificado antes de publicar:** control aislado con hijo de salida 23 → supervisor 23; hijo de salida 0 → supervisor 0; metadatos y árbol limpio comprobados en ambos. Un tercer control observó la copia del registro mientras el hijo seguía activo y después propagó su salida 23. Es comprobación del supervisor, no de la puerta. Sintaxis Python y `git diff --check` correctos. La primera ejecución remota todavía no ha ocurrido en el momento de esta entrada. Las seis etapas y la revisión de sus resultados siguen pendientes.
+- **Dependencias de automatización, sin paquetes nuevos de producto:** acciones oficiales fijadas por SHA. `actions/checkout` v6 `d23441a48e516b6c34aea4fa41551a30e30af803`, MIT, 1 978 292 bytes; `actions/setup-node` v6 `249970729cb0ef3589644e2896645e5dc5ba9c38`, MIT, 8 151 710 bytes; `actions/setup-dotnet` v5 `26b0ec14cb23fa6904739307f278c14f94c95bf1`, MIT, 7 578 654 bytes; `actions/upload-artifact` v6 `b7c566a772e6b6bfb58ed0dc250532a479d7789f`, MIT, 10 246 335 bytes. Tamaño: suma de blobs del árbol Git no truncado, sin `.git`, sin compresión y sin las herramientas descargadas. Motivos respectivos: abrir el commit exacto, reproducir Node, reproducir SDK y conservar evidencia. Licencias y árboles contrastados con la API de sus repositorios oficiales; uso contrastado con [setup-node](https://github.com/actions/setup-node), [setup-dotnet](https://github.com/actions/setup-dotnet) y [documentación de GitHub](https://docs.github.com/en/actions/tutorials/build-and-test-code/nodejs). pnpm 11.24.0 y SDK 10.0.114 reproducen las herramientas locales; EF 10.0.11 reproduce el manifiesto existente. La contraseña de PostgreSQL se genera solo dentro del ejecutor y no se sube en artefactos ni commits.
+- **Pendiente y alcance:** primera puerta integrada, inventario, capturas inspeccionadas y cierre M18, en el orden de JP. Esta primera 6/6 tampoco certificará M18. Sin cambios de textos de cliente, precios o cobros.
 
 ### 2026-12-16 13:20 -05:00 · decimoctava puerta interrumpida por apagado del anfitrión
 

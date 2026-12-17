@@ -1,0 +1,86 @@
+name: Puerta canónica WEB
+
+on:
+  push:
+    branches: [trabajo/cierre-web-20261126]
+    paths:
+      - '.github/workflows/puerta-web.yml'
+      - 'scripts/**'
+      - 'backend/**'
+      - 'frontend/**'
+      - 'e2e/**'
+      - 'database/**'
+      - 'docker-compose.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: puerta-web-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verificar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    env:
+      TZ: America/Lima
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+      DOTNET_NOLOGO: '1'
+    steps:
+      - name: Abrir el árbol exacto
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Preparar Node
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '26'
+          package-manager-cache: false
+      - name: Preparar .NET
+        uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
+        with:
+          dotnet-version: '10.0.114'
+      - name: Restaurar herramientas y paquetes declarados
+        run: |
+          npm install --global pnpm@11.24.0
+          pnpm --dir frontend install --frozen-lockfile
+          pnpm --dir e2e install --frozen-lockfile
+          pnpm --dir e2e exec playwright install --with-deps chromium
+          dotnet tool restore --tool-manifest backend/.config/dotnet-tools.json
+          dotnet tool install --global dotnet-ef --version 10.0.11
+      - name: Preparar PostgreSQL efímero
+        run: |
+          node scripts/estrenar.mjs
+          node --input-type=module <<'JS'
+          import { readFileSync, writeFileSync } from 'node:fs';
+          import { randomBytes } from 'node:crypto';
+          const secret = randomBytes(32).toString('hex');
+          console.log(`::add-mask::${secret}`);
+          const env = readFileSync('.env', 'utf8')
+            .replace(/^POSTGRES_PASSWORD=.*$/m, `POSTGRES_PASSWORD=${secret}`)
+            .replace(/Password=[^;\r\n]*/, `Password=${secret}`);
+          writeFileSync('.env', env, { mode: 0o600 });
+          JS
+          docker compose up -d --wait db
+      - name: Ejecutar las seis etapas sin omisiones
+        run: python3 scripts/ci-verificar.py
+      - name: Conservar evidencia incluso si falla
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: puerta-web-${{ github.sha }}-${{ github.run_attempt }}
+          retention-days: 30
+          if-no-files-found: warn
+          path: |
+            tmp/puerta-ci/
+            e2e/test-results/
+            e2e/playwright-report/
+            e2e/screenshots/
+      - name: Retirar únicamente los recursos de esta corrida
+        if: always()
+        run: |
+          pnpm --dir e2e stack:down
+          docker compose down --volumes --remove-orphans
